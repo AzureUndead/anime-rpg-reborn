@@ -49,9 +49,9 @@ test("battle accepts three manual actions and advances to the next round",async(
 test("battle rejects an invalid ally target for a direct attack",async({page})=>{
  await page.locator("#prepare").click();
  await page.locator("#enter").click();
- await page.locator("#attack").click();
- await page.locator(".heroine-unit").nth(1).click();
- await expect(page.locator(".toast")).toContainText("Для атаки выберите врага");
+ await page.locator("#skill").click();
+ await page.locator(".enemy-unit").first().click();
+ await expect(page.locator(".battle-journal")).toContainText("охвачен пламенем");
  await expect(page.locator(".battle-header h1")).toContainText("Раунд 1");
 });
 
@@ -63,4 +63,16 @@ test("subclass selection persists between screens",async({page})=>{
  await page.reload();
  await page.getByRole("button",{name:"Героини"}).click();
  await expect(page.locator("[data-subclass='warrior']")).toHaveValue("samurai");
+});
+
+test("a selected target resolves the heroine action immediately",async({page})=>{
+ await page.locator("#prepare").click();
+ await page.locator("#enter").click();
+ const wolf=page.locator(".enemy-unit").filter({hasText:"Порченый волк"});
+ const before=await wolf.locator(".unit-health i").evaluate(el=>getComputedStyle(el).width);
+ await page.locator("#attack").click();
+ await wolf.click();
+ await expect(page.locator(".battle-journal")).toContainText("наносит");
+ await expect(wolf.locator(".unit-health i")).not.toHaveCSS("width",before);
+ await expect(page.locator("#confirm")).toHaveCount(0);
 });
