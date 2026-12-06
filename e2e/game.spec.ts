@@ -41,7 +41,6 @@ test("battle accepts three manual actions and advances to the next round",async(
    await page.locator("#attack").click();
    const target=page.locator(".enemy-unit:not([disabled])").first();
    await target.click();
-   await page.locator("#confirm").click();
  }
  await expect(page.locator(".battle-header h1")).toContainText("Раунд 2");
  await expect(page.locator(".battle-journal")).toContainText("атак");
@@ -52,7 +51,6 @@ test("battle rejects an invalid ally target for a direct attack",async({page})=>
  await page.locator("#enter").click();
  await page.locator("#attack").click();
  await page.locator(".heroine-unit").nth(1).click();
- await page.locator("#confirm").click();
  await expect(page.locator(".toast")).toContainText("Для атаки выберите врага");
  await expect(page.locator(".battle-header h1")).toContainText("Раунд 1");
 });
