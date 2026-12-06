@@ -50,7 +50,7 @@ function hit(s:BattleState,source:Unit,target:Unit,raw:number){
  const amount=Math.max(1,Math.floor(raw+bonus-target.defense-(guarded?Math.ceil(raw*.55):0)));
  target.marked=false;const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;
  const dealt=amount-absorbed;target.hp=Math.max(0,target.hp-dealt);target.alive=target.hp>0;
- s.rage=Math.min(100,s.rage+8);note(s,absorbed? `${source.name} наносит ${target.name} ${dealt} урона (щит поглотил ${absorbed}).`:`${source.name} наносит ${target.name} ${dealt} урона.`);
+ note(s,absorbed? `${source.name} наносит ${target.name} ${dealt} урона (щит поглотил ${absorbed}).`:`${source.name} наносит ${target.name} ${dealt} урона.`);
  if(!target.alive){s.defeated++;note(s,`${target.name} повержен.`);}
  return dealt;
 }
