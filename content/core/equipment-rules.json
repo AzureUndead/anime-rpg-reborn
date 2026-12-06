@@ -1,0 +1,10 @@
+{
+ "slots":[
+  {"id":"class_armor","name":"Классовая броня","purpose":"Определяет подкласс и заменяет две классовые способности."},
+  {"id":"weapon","name":"Оружие","purpose":"Бонус атаки и независимый пассивный боевой эффект."},
+  {"id":"defensive_item","name":"Защитный предмет","purpose":"Бонус здоровья и независимый пассивный эффект."}
+ ],
+ "weaponPassives":["critical","stun","dispel","follow_up","lifesteal"],
+ "defensivePassives":["might","vitality","resilience"],
+ "rage":{"sharedByParty":true,"separatePerHeroine":false,"maximum":100}
+}

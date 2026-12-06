@@ -1,0 +1,7 @@
+[
+ {"id":"warrior","name":"Воин","coreRole":"defender","description":"Мускулистая блондинка; защита и контроль."},
+ {"id":"mage","name":"Маг","coreRole":"arcane","description":"Юная хрупкая девушка с фиолетовыми волосами и очками; эфирная магия."},
+ {"id":"healer","name":"Целительница","coreRole":"support","description":"Зрелая розоволосая женщина; жизненная и духовная магия."},
+ {"id":"rogue","name":"Ловкачка","coreRole":"tactical","description":"Молодая беловолосая лучница; ловушки, метки и точечные атаки."},
+ {"id":"beastwoman","name":"Зверолюдка","coreRole":"destroyer","description":"Антропоморфная тигрица; физическое разрушение и мощные атаки."}
+]

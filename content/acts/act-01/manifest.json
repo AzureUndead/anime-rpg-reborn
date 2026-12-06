@@ -1,0 +1,5 @@
+{
+ "id":"act_01","title":"Первый след Раскола","status":"prototype",
+ "regions":["green_plains","forest_road","abandoned_village","old_forest","ancient_ruins","underground_sanctum"],
+ "note":"Working outline; final story sequence, level graph, NPCs and rewards are not yet authored."
+}
