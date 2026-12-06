@@ -1,26 +1,28 @@
 # Anime RPG Reborn
 
-Browser-first single-player anime fantasy turn-based RPG.
+Browser-first single-player anime fantasy RPG. TypeScript, Vite, PixiJS (rendering integration planned), Vitest.
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
-npm test
-npm run build
 ```
 
-## Current milestone
-A playable combat-sandbox foundation using TypeScript, PixiJS, Vite and Vitest.
+Open the local URL printed by Vite. Verify with `npm test` and `npm run build`.
 
-## Design rules
-- Five permanent heroines; choose three for combat.
-- Six equipment-defined subclasses per heroine.
-- Three independent equipment slots: class armor defines subclass and two class abilities; weapon provides attack and a passive; defensive item provides health and a passive.
-- One shared team Rage meter, following the agreed Angry Birds Epic-style rules.
-- Manual turn-based combat; no auto-battle.
-- Engine logic is independent from rendering and covered by deterministic tests.
-- Heroines may be highly detailed; ordinary enemies must be animation-friendly and restrained.
-- Campaign and game content are data-driven and organized by acts.
+## Current playable slice
 
-See `docs/PROJECT_FOUNDATION.md` and `docs/CONTENT_PIPELINE.md`.
+- Choose any three heroines from the five-character roster.
+- Fight a wolf and a forest shaman in a manual, turn-based encounter.
+- Each heroine gets one action per round: basic attack or her unique class skill.
+- Skills cover protection, burn, healing, marking and heavy melee damage.
+- Shared team Rage builds during actions and unlocks each heroine's special Rage action at 100.
+- Enemy targets are telegraphed; guard, healing, burn and mark affect the battle.
+- Victory, defeat, retreat and replay are implemented.
+
+This is an early gameplay slice. Combat values are temporary tuning, not claims about exact Angry Birds Epic balance. Subclass outfits, equipment progression, campaign map, saves, final art slicing and animation are not implemented yet.
+
+## Art source
+
+The heroine reference sheet supplied during development is intended to be sliced into clean portrait, costume and expression assets. The current interface uses temporary graphic treatments while the slicing and alpha cleanup are completed.

@@ -1,47 +1,41 @@
-import {Application,Container,Graphics,Text} from "pixi.js";
-import type {AbilityDefinition,CombatState,CombatUnit} from "../engine/types";
-import {resolveAction,tickStatuses} from "../engine/combat";
-const abilities:Record<string,AbilityDefinition>={
- "warrior-guard":{id:"warrior-guard",name:"Защитная стойка",target:"ally",power:0,status:{id:"guarded",duration:1,magnitude:0}},
- "mage-fire":{id:"mage-fire",name:"Огненный шар",target:"enemy",power:24,status:{id:"burning",duration:2,magnitude:5}},
- "healer-light":{id:"healer-light",name:"Исцеление",target:"ally",power:0,healing:30,rageGain:5}
-};
-function initial():CombatState{
- const make=(id:string,name:string,side:"heroes"|"enemies",hp:number,attack:number,defense:number):CombatUnit=>({id,name,side,stats:{maxHp:hp,attack,defense,speed:10},hp,statuses:[],alive:true});
- return {units:[make("warrior","Воин","heroes",140,22,12),make("mage","Маг","heroes",90,30,4),make("healer","Целительница","heroes",115,16,8),make("wolf","Заражённый волк","enemies",95,18,5),make("goblin","Лесной гоблин","enemies",75,15,3)],rage:{current:25,maximum:100},turnNumber:1,activeHeroIndex:0,phase:"heroes",log:["Бой начался. Выберите действие героини."]};
-}
-const icons:Record<string,string>={warrior:"⚔️",mage:"🔮",healer:"✨",wolf:"🐺",goblin:"👺"};
-export async function startBattleDemo(root:HTMLElement){
- const app=new Application();await app.init({background:"#171923",antialias:true,resizeTo:root,resolution:Math.min(devicePixelRatio||1,2),autoDensity:true});
- const shell=document.createElement("section");shell.className="app-shell";const layout=document.createElement("div");layout.className="battle-layout";const canvas=document.createElement("div");canvas.className="panel battle-canvas";canvas.appendChild(app.canvas);layout.appendChild(canvas);const controls=document.createElement("div");controls.className="panel side-panel";layout.appendChild(controls);shell.appendChild(layout);root.replaceChildren(shell);
- const world=new Container();app.stage.addChild(world);let state=initial();let mode:"attack"|"ability"="attack";let targetId="wolf";let actorIndex=0;
- function renderScene(){
-  world.removeChildren();const w=app.screen.width,h=app.screen.height;
-  world.addChild(new Graphics().rect(0,0,w,h).fill({color:0x25283a}).rect(0,h*.59,w,h*.41).fill({color:0x171923}).circle(w*.5,h*.22,Math.min(w,h)*.13).fill({color:0x665b7e,alpha:.15}));
-  const draw=(items:CombatUnit[],y:number)=>{const gap=w/(items.length+1);items.forEach((u,i)=>{const x=gap*(i+1),sel=u.id===targetId;world.addChild(new Graphics().circle(x,y,36+(sel?5:0)).fill({color:u.alive?(u.side==="heroes"?0xd7b5ff:0xc98b82):0x55515f,alpha:.2}).circle(x,y,36).stroke({color:sel?0xe6c6ff:0xaaa2b8,width:sel?3:1}));const t=new Text({text:icons[u.id]??"◆",style:{fontSize:35}});t.anchor.set(.5);t.position.set(x,y);world.addChild(t);const n=new Text({text:u.name,style:{fill:"#f0eefa",fontSize:12,fontWeight:"bold"}});n.anchor.set(.5,0);n.position.set(x,y+42);world.addChild(n);world.addChild(new Graphics().roundRect(x-45,y+61,90,7,4).fill({color:0x484452}).roundRect(x-45,y+61,90*Math.max(0,u.hp/u.stats.maxHp),7,4).fill({color:u.side==="heroes"?0x78b98e:0xce687a}))})};
-  draw(state.units.filter(x=>x.side==="enemies"),h*.30);draw(state.units.filter(x=>x.side==="heroes"),h*.77);
+import {act,createBattle,currentHero,enemyIntent,HEROES,resetBattle,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
+const enemyArt:Record<string,string>={wolf:"🐺",shaman:"🪄"};
+const roleArt:Record<HeroId,string>={warrior:"⚔",mage:"✦",healer:"✚",rogue:"➶",beast:"♛"};
+export function startBattleDemo(root:HTMLElement){
+ let selected:HeroId[]=["warrior","mage","healer"];let state:BattleState|null=null;let action:HeroAction="attack";let targetId="wolf";
+ const el=(tag:string,cls="",html="")=>{const n=document.createElement(tag);n.className=cls;n.innerHTML=html;return n};
+ function start(){state=createBattle(selected);action="attack";targetId="wolf";render();}
+ function renderSetup(){
+  const shell=el("main","game-shell");shell.innerHTML=`
+   <header class="topbar"><div class="brand-mark">✦</div><div><div class="eyebrow">ESTERION · CHAPTER 01</div><h1>Тропа у старого леса</h1></div><div class="top-meta">ПРОЛОГ <span>01 / 06</span></div></header>
+   <section class="setup-hero"><div class="setup-copy"><div class="eyebrow gold">ПЕРВОЕ СРАЖЕНИЕ</div><h2>Соберите отряд</h2><p>Выберите трёх героинь. В бою каждая действует один раз за раунд: атакует или использует своё умение. Подготовка и порядок действий решают исход.</p><div class="party-count"><b>${selected.length} / 3</b><span>героини в отряде</span></div><button class="primary-button" id="start" ${selected.length!==3?"disabled":""}>Вступить в бой <span>→</span></button></div><div class="setup-note"><span>ЗАДАЧА</span><b>Победите порчёного волка и лесного шамана</b><small>Шаман усиливает стаю. Сначала решите, кого опаснее оставить в живых.</small></div></section>
+   <section class="roster-head"><div><div class="eyebrow">ВАША КОМАНДА</div><h3>Героини Эстериона</h3></div><span>Нажмите на карточку, чтобы добавить или убрать героиню</span></section>
+   <section class="roster-grid"></section><footer class="footer-line">ДЕМО БОЕВОЙ СИСТЕМЫ · БАЛАНС И ЧИСЛА ВРЕМЕННЫЕ</footer>`;
+  const grid=shell.querySelector(".roster-grid")!;
+  for(const h of HEROES){const card=el("button",`hero-pick ${selected.includes(h.id)?"chosen":""}`,`<div class="hero-art ${h.id}"><span>${roleArt[h.id]}</span></div><div class="hero-info"><div class="hero-role">${h.role}</div><b>${h.name}</b><p>${h.tagline}</p><small>HP ${h.hp} · ATK ${h.attack}</small></div><i>${selected.includes(h.id)?"✓":"＋"}</i>`);card.onclick=()=>{if(selected.includes(h.id))selected=selected.filter(x=>x!==h.id);else if(selected.length<3)selected.push(h.id);renderSetup();};grid.appendChild(card);}
+  shell.querySelector<HTMLButtonElement>("#start")!.onclick=start;root.replaceChildren(shell);
  }
  function render(){
-  const heroes=state.units.filter(x=>x.side==="heroes"&&x.alive),enemies=state.units.filter(x=>x.side==="enemies"&&x.alive),actor=heroes[Math.min(actorIndex,heroes.length-1)];
-  controls.innerHTML=`<div><div class="kicker">Combat prototype · Раунд ${state.turnNumber}</div><div class="panel-heading">${actor?.name??"Бой завершён"}</div></div><div class="muted">Общая Ярость команды</div><div class="rage-track"><div class="rage-fill" style="width:${state.rage.current/state.rage.maximum*100}%"></div></div><div class="muted">${state.rage.current} / ${state.rage.maximum}</div><div class="panel-heading">Действие</div><div class="action-list"><button class="action-button ${mode==="attack"?"active":""}" id="attack">Основная атака</button><button class="action-button ${mode==="ability"?"active":""}" id="ability">Альтернативное действие</button></div><div class="panel-heading">Цель</div><div class="target-list" id="targets"></div><button class="primary" id="confirm" ${!actor||state.phase!=="heroes"?"disabled":""}>Выполнить действие</button><div class="panel-heading">Журнал боя</div><div class="log">${state.log.slice(0,8).map(x=>`<p>${x}</p>`).join("")}</div>`;
-  const targetList=controls.querySelector<HTMLDivElement>("#targets")!;for(const u of (mode==="attack"?enemies:heroes)){const b=document.createElement("button");b.className=`target-button ${u.id===targetId?"active":""}`;b.textContent=u.name;b.onclick=()=>{targetId=u.id;render();renderScene()};targetList.appendChild(b)}
-  controls.querySelector<HTMLButtonElement>("#attack")!.onclick=()=>{mode="attack";targetId=enemies[0]?.id??"";render();renderScene()};
-  controls.querySelector<HTMLButtonElement>("#ability")!.onclick=()=>{mode="ability";targetId=heroes[0]?.id??"";render();renderScene()};
-  controls.querySelector<HTMLButtonElement>("#confirm")!.onclick=()=>{
-   if(!actor||state.phase!=="heroes")return;
-   const abilityId=actor.id==="warrior"?"warrior-guard":actor.id==="mage"?"mage-fire":"healer-light";
-   try{
-    resolveAction(state,mode==="attack"?{kind:"attack",actorId:actor.id,targetId}:{kind:"ability",actorId:actor.id,targetId,abilityId},{abilities});
-    const alive=state.units.filter(x=>x.side==="heroes"&&x.alive);
-    if(state.phase==="heroes"&&actorIndex<alive.length-1)actorIndex++;
-    else if(state.phase==="heroes"){
-     tickStatuses(state);state.phase="enemies";
-     for(const e of state.units.filter(x=>x.side==="enemies"&&x.alive)){const t=state.units.find(x=>x.side==="heroes"&&x.alive);if(!t){state.phase="defeat";break}const d=Math.max(1,e.stats.attack-t.stats.defense);t.hp=Math.max(0,t.hp-d);t.alive=t.hp>0;state.log.unshift(`${e.name} атакует ${t.name}: ${d} урона.`)}
-     state.turnNumber++;actorIndex=0;if(state.phase!=="defeat")state.phase=state.units.some(x=>x.side==="heroes"&&x.alive)?"heroes":"defeat";
-    }
-   }catch(e){state.log.unshift(e instanceof Error?e.message:"Ошибка действия")}
-   render();renderScene();
-  };
+  if(!state){renderSetup();return;}
+  const s=state;const actorId=currentHero(s);const actor=HEROES.find(h=>h.id===actorId);const enemies=s.units.filter(u=>u.side==="enemies");const heroes=s.party.map(id=>s.units.find(u=>u.id===id)!);
+  const shell=el("main","game-shell");shell.innerHTML=`
+   <header class="topbar"><div class="brand-mark">✦</div><div><div class="eyebrow">ESTERION · ТРОПА У СТАРОГО ЛЕСА</div><h1>Сражение <span>·</span> Раунд ${s.turn}</h1></div><button class="text-button" id="retreat">Отступить</button></header>
+   <section class="battle-stage"><div class="stage-glow"></div><div class="stage-label"><span>✧</span> ЛЕСНАЯ ПРОСЕКА <span>✧</span></div><div class="enemy-row"></div><div class="stage-divider"><span>VS</span></div><div class="hero-row"></div><div class="stage-caption">Выберите действие героини, затем цель</div></section>
+   <section class="battle-bottom"><div class="command-panel"><div class="turn-heading"><div><div class="eyebrow">ХОД СОЮЗНИКА</div><h2>${actor?.name??(s.phase==="victory"?"Победа!":s.phase==="defeat"?"Отряд пал":"Ход завершён")}</h2></div><div class="turn-step">${s.phase==="heroes"?(s.acted.length+1)+" / "+heroes.length:"ВРАГИ"}</div></div>
+    <div class="action-grid"><button class="action-card ${action==="attack"?"active":""}" id="attack"><span class="action-icon">⚔</span><b>Атака</b><small>Обычный удар</small></button><button class="action-card ${action==="skill"?"active":""}" id="skill" ${!actorId?"disabled":""}><span class="action-icon">✧</span><b>${actor?.skill??"Умение"}</b><small>${actor?.skillText??"Особое умение героини"}</small></button><button class="action-card rage-card ${action==="rage"?"active":""}" id="rage" ${s.rage<100||!actorId?"disabled":""}><span class="action-icon">🔥</span><b>Ярость</b><small>${actor?.rage??"Заполните шкалу ярости"}</small></button></div>
+    <div class="rage-line"><div><span>ОБЩАЯ ЯРОСТЬ ОТРЯДА</span><b>${s.rage} / 100</b></div><div class="rage-track"><i style="width:${s.rage}%"></i></div></div>
+    <div class="command-footer"><span>${s.phase==="heroes"?(action==="attack"?"Выберите врага для атаки":action==="skill"?"Выберите подходящую цель":"Выберите цель ярости"):"Ход противника"}</span><button class="primary-button" id="confirm" ${!actorId||s.phase!=="heroes"?"disabled":""}>Подтвердить действие <span>→</span></button></div>
+   </div><aside class="battle-log"><div class="eyebrow">ХРОНИКА БОЯ</div><div class="log-list">${s.log.map((line,i)=>`<p class="${i===0?"latest":""}">${line}</p>`).join("")}</div></aside></section>
+   <footer class="footer-line">ДЕМО БОЕВОЙ СИСТЕМЫ · БАЛАНС И ЧИСЛА ВРЕМЕННЫЕ</footer>`;
+  const enemyRow=shell.querySelector(".enemy-row")!;for(const e of enemies){const card=el("button",`unit-card enemy-card ${e.alive?"":"fallen"} ${targetId===e.id?"targeted":""}`,`<div class="unit-portrait enemy-portrait">${enemyArt[e.id]??"☠"}</div><div class="unit-name">${e.name}</div><div class="unit-hp"><i style="width:${100*e.hp/e.maxHp}%"></i></div><small>${e.alive?enemyIntent(s,e):"Повержен"}</small>${e.burnTurns?'<em>ГОРЕНИЕ</em>':""}`);card.onclick=()=>{targetId=e.id;render();};enemyRow.appendChild(card);}
+  const heroRow=shell.querySelector(".hero-row")!;for(const h of heroes){const data=HEROES.find(x=>x.id===h.id)!;const card=el("button",`unit-card hero-card ${h.alive?"":"fallen"} ${actorId===h.id?"current":""} ${targetId===h.id?"targeted":""}`,`<div class="unit-portrait hero-portrait ${h.id}"><span>${roleArt[h.id]}</span></div><div class="unit-name">${h.name}</div><div class="unit-hp"><i style="width:${100*h.hp/h.maxHp}%"></i></div><small>${h.alive?h.hp+" / "+h.maxHp+" HP":"Повержена"} · ${data.role}</small>${h.guardTurns?'<em>ЗАЩИТА</em>':""}`);card.onclick=()=>{targetId=h.id;render();};heroRow.appendChild(card);}
+  shell.querySelector<HTMLButtonElement>("#attack")!.onclick=()=>{action="attack";targetId=enemies.find(e=>e.alive)?.id??"";render();};
+  shell.querySelector<HTMLButtonElement>("#skill")!.onclick=()=>{action="skill";targetId=actorId==="warrior"||actorId==="healer"?heroes.find(h=>h.alive&&h.hp<h.maxHp)?.id??actorId:enemies.find(e=>e.alive)?.id??"";render();};
+  shell.querySelector<HTMLButtonElement>("#rage")!.onclick=()=>{action="rage";targetId=actorId==="warrior"||actorId==="healer"?heroes.find(h=>h.alive)?.id??"":enemies.find(e=>e.alive)?.id??"";render();};
+  shell.querySelector<HTMLButtonElement>("#confirm")!.onclick=()=>{if(!actorId)return;try{act(s,actorId,action,targetId);}catch(err){s.log.unshift(err instanceof Error?err.message:"Невозможно выполнить действие");}action="attack";targetId=s.units.find(u=>u.side==="enemies"&&u.alive)?.id??"";render();};
+  shell.querySelector<HTMLButtonElement>("#retreat")!.onclick=()=>{state=null;renderSetup();};
+  if(s.phase==="victory"||s.phase==="defeat"){const overlay=el("div","result-overlay",`<div class="result-card"><div class="eyebrow">${s.phase==="victory"?"ПЕРВАЯ ПОБЕДА":"ПОРАЖЕНИЕ"}</div><h2>${s.phase==="victory"?"Тропа очищена":"Отряд отступил"}</h2><p>${s.phase==="victory"?"Героини нашли у поверженного шамана странный осколок эфира. Похоже, это только начало.":"Попробуйте изменить состав отряда и порядок действий."}</p><button class="primary-button" id="again">${s.phase==="victory"?"Сыграть ещё раз":"Повторить бой"} <span>→</span></button></div>`);shell.appendChild(overlay);overlay.querySelector("button")!.onclick=()=>{state=null;renderSetup();};}
+  root.replaceChildren(shell);
  }
- render();renderScene();
+ renderSetup();
 }
