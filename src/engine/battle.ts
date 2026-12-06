@@ -88,13 +88,16 @@ function enemyPhase(s:BattleState){
 function finishHeroAction(s:BattleState,heroId:HeroId){
  if(allEnemies(s).length===0){nextWave(s);return;}
  s.acted.push(heroId);
- const next=s.party.findIndex((id,i)=>i>s.activeIndex&&get(s,id).alive&&!s.acted.includes(id));
- if(next>=0){s.activeIndex=next;return;}
+ for(let offset=1;offset<=s.party.length;offset++){
+  const next=(s.activeIndex+offset)%s.party.length;
+  const id=s.party[next]!;
+  if(get(s,id).alive&&!s.acted.includes(id)){s.activeIndex=next;return;}
+ }
  s.phase="enemies";enemyPhase(s);
 }
 export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:string){
  if(s.phase!=="heroes")throw new Error("Сейчас нельзя действовать");
- const expected=s.party.find(id=>get(s,id).alive&&!s.acted.includes(id));
+ const expected=currentHero(s);
  if(expected!==heroId)throw new Error("Сейчас ход другой героини");
  const hero=get(s,heroId);if(!hero.alive)throw new Error("Героиня не может действовать");
  const target=get(s,targetId);if(!target.alive)throw new Error("Эта цель уже повержена");
@@ -128,7 +131,11 @@ export function usePotion(s:BattleState,heroId:HeroId,kind:PotionKind){
  else{const before=s.rage;s.rage=Math.min(100,s.rage+35);note(s,`Зелье ярости: шкала увеличена на ${s.rage-before}.`);}
  s.potions--;s.potionsUsed.push(heroId);
 }
-export function currentHero(s:BattleState){return s.party.find(id=>get(s,id).alive&&!s.acted.includes(id))??null;}
+export function currentHero(s:BattleState){
+ const selected=s.party[s.activeIndex];
+ if(selected&&get(s,selected).alive&&!s.acted.includes(selected))return selected;
+ return s.party.find(id=>get(s,id).alive&&!s.acted.includes(id))??null;
+}
 export function enemyIntent(s:BattleState,enemy:Unit){
  if(enemy.role==="support")return alive(s,"enemies").some(e=>e.hp<e.maxHp)?"Лечение союзника":"Подготовка чар";
  const heroes=alive(s,"heroes");if(!heroes.length)return "Нет цели";
