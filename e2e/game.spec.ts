@@ -49,6 +49,7 @@ test("battle accepts three manual actions and advances to the next round",async(
 test("battle rejects an invalid ally target for a direct attack",async({page})=>{
  await page.locator("#prepare").click();
  await page.locator("#enter").click();
+ await page.locator(".heroine-unit").nth(1).click();
  await page.locator("#skill").click();
  await page.locator(".enemy-unit").first().click();
  await expect(page.locator(".battle-journal")).toContainText("охвачен пламенем");
