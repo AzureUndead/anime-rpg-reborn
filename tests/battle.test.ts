@@ -28,7 +28,7 @@ describe("playable battle loop",()=>{
   const s=createBattle(["warrior","mage","healer"],"infected-grove");
   const caster=s.units.find(u=>u.id==="grove-rootling")!;const target=s.units.find(u=>u.id==="mage")!;target.hp=45;
   act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
-  expect(caster.chargeTurns).toBe(1);expect(caster.chargeTargetId).toBe("warrior");const hp=target.hp;
+  expect(caster.chargeTurns).toBe(1);expect(caster.chargeTargetId).toBe("mage");const hp=target.hp;
   act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-rootling");act(s,"healer","attack","grove-wolf");
   expect(caster.chargeTurns).toBe(0);expect(target.hp).toBeLessThan(hp);
  });
