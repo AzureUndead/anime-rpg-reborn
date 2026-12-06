@@ -20,7 +20,7 @@ export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:stri
  {id:"rogue",name:"Лианна",role:"Следопыт",tagline:"Метки и точечный урон",skill:"Охотничья метка",skillText:"Следующая атака по цели наносит больше урона",hp:106,attack:26,defense:7,rage:"Шквал стрел: поражает всех врагов",portrait:"lianna"},
  {id:"beast",name:"Тигрица",role:"Зверолюдка",tagline:"Натиск и разрушение",skill:"Разрывающий выпад",skillText:"Мощный удар по одной цели",hp:132,attack:29,defense:9,rage:"Звериный рёв: тяжёлый удар и ослабление",portrait:"tigress"}
 ];
-const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
+export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
  "forest-path":{waves:[[
   {id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"},
   {id:"shaman",name:"Лесной шаман",hp:86,attack:14,defense:3,role:"support"}
@@ -33,15 +33,18 @@ const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:nu
   [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"}],
   [{id:"shaman",name:"Лесной шаман",hp:100,attack:15,defense:4,role:"support"},{id:"rootling2",name:"Гнилой росток",hp:86,attack:13,defense:3,role:"caster"}],
   [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:25,defense:8,role:"bruiser"}]
- ]}
+ ]},
+ "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:23,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:28,defense:11,role:"bruiser"}]]}
 };
+export function hasEncounter(encounterId:string){return Object.prototype.hasOwnProperty.call(ENCOUNTERS,encounterId);}
 function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&u.alive)}
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
 function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false};}
 export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
  if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
- const encounter=ENCOUNTERS[encounterId]??ENCOUNTERS["forest-path"]!;
+ const encounter=ENCOUNTERS[encounterId];
+ if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
  const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,role:"bruiser" as const};});
  return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
@@ -56,7 +59,8 @@ function hit(s:BattleState,source:Unit,target:Unit,raw:number){
 }
 function allEnemies(s:BattleState){return alive(s,"enemies");}
 function nextWave(s:BattleState){
- const encounter=ENCOUNTERS[s.encounterId]??ENCOUNTERS["forest-path"]!;
+ const encounter=ENCOUNTERS[s.encounterId];
+ if(!encounter)throw new Error(`Неизвестное сражение: ${s.encounterId}`);
  if(s.wave>=s.waveCount){s.phase="victory";note(s,"Победа! Последняя волна повержена.");return;}
  s.wave++;const enemies=encounter.waves[s.wave-1]!.map(makeEnemy);s.units.push(...enemies);
  note(s,`ВОЛНА ${s.wave} / ${s.waveCount}. Из чащи выходят новые противники!`);

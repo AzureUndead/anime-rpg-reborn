@@ -37,3 +37,14 @@ describe("Angry Birds Epic-style encounter loop",()=>{
   expect(s.phase).toBe("victory");expect(battleStars(s)).toBe(3);
  });
 });
+
+import {hasEncounter} from "../src/engine/battle";
+import {NODES} from "../src/engine/campaign";
+describe("encounter registry integrity",()=>{
+ it("provides a dedicated encounter for every campaign node",()=>{
+  for(const node of NODES)expect(hasEncounter(node.encounter),node.id).toBe(true);
+ });
+ it("rejects unknown encounter IDs instead of silently starting the forest battle",()=>{
+  expect(()=>createBattle(["warrior","mage","healer"],"missing-node")).toThrow("Неизвестное сражение");
+ });
+});

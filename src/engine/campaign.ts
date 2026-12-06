@@ -10,7 +10,7 @@ export const NODES=[
  {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
  {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
  {id:"old-mill",index:3,name:"Старая мельница",area:"Забытый лес",kind:"Испытание",description:"В глубине леса проснулся источник скверны.",reward:"Руда ×6 · Эфирный осколок",encounter:"old-mill"},
- {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"old-mill"}
+ {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"watchtower"}
 ] as const;
 export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string}[]> = {
  warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы"],["guardian","Страж","Щиты и прикрытие всего отряда"],["samurai","Самурай","Серия быстрых ударов"],["paladin","Паладин","Защита и восстановление"],["avenger","Мститель","Сильнее при низком здоровье"],["stone-guard","Каменный страж","Тяжёлая броня и стойкость"]].map(([id,name,description])=>({id,name,description})),
