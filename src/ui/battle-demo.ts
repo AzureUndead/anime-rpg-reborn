@@ -1,4 +1,4 @@
-import {act,createBattle,currentHero,enemyIntent,HEROES,resetBattle,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
+import {act,createBattle,currentHero,enemyIntent,HEROES,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
 const enemyArt:Record<string,string>={wolf:"🐺",shaman:"🪄"};
 const roleArt:Record<HeroId,string>={warrior:"⚔",mage:"✦",healer:"✚",rogue:"➶",beast:"♛"};
 export function startBattleDemo(root:HTMLElement){
