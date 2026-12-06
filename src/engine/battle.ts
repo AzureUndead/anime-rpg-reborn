@@ -20,7 +20,6 @@ const ENEMIES = [
   {id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,emoji:"🐺"},
   {id:"shaman",name:"Лесной шаман",hp:86,attack:14,defense:3,emoji:"🧙"}
 ];
-const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value)) as T;
 export function createBattle(party:HeroId[]):BattleState {
   if(party.length!==3 || new Set(party).size!==3) throw new Error("Выберите ровно трёх разных героинь");
   const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true}});
