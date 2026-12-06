@@ -90,5 +90,5 @@ test("heroine atlas shows six subclass portraits and equips the chosen portrait 
  await page.getByRole("button",{name:"Карта"}).click();
  await page.locator("#prepare").click();
  await page.locator("#enter").click();
- await expect(page.locator(".heroine-unit").first().locator("img")).toHaveAttribute("src",/aurelia-samurai.webp/);
+ await expect(page.locator(".heroine-unit").first().locator("img")).toHaveAttribute("data-portrait-src",/aurelia-samurai.webp/);
 });
