@@ -1,5 +1,5 @@
 import type {HeroId} from "./battle";
-export interface Gear {id:string;name:string;slot:"weapon"|"offhand";attack?:number;health?:number;defense?:number}
+export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number}
 export interface GameSave {
  version:number;unlockedNode:number;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
  potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
@@ -20,9 +20,12 @@ export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string}
  beast:[["berserker","Берсерк","Урон и натиск"],["raider","Рейдер","Серия атак"],["breaker","Сокрушитель","Пробивание защиты"],["warden","Хранитель","Выживание в затяжном бою"],["duelist","Дуэлянт","Усиление против одной цели"],["predator","Хищник","Добивание ослабленных врагов"]].map(([id,name,description])=>({id,name,description}))
 };
 export const GEAR:Gear[]=[
- {id:"bronze-sword",name:"Бронзовый клинок",slot:"weapon",attack:5},
+ {id:"bronze-sword",name:"Клинок Аурелии",slot:"weapon",heroineId:"warrior",attack:5},
+ {id:"ether-staff",name:"Эфирный жезл Миры",slot:"weapon",heroineId:"mage",attack:8},
+ {id:"healing-staff",name:"Посох Селены",slot:"weapon",heroineId:"healer",attack:5},
+ {id:"hunter-bow",name:"Лук Лианны",slot:"weapon",heroineId:"rogue",attack:7},
+ {id:"tiger-claws",name:"Боевые когти Тигрицы",slot:"weapon",heroineId:"beast",attack:9},
  {id:"oak-buckler",name:"Дубовый щит",slot:"offhand",health:18,defense:2},
- {id:"ether-staff",name:"Эфирный жезл",slot:"weapon",attack:8},
  {id:"iron-charm",name:"Железный оберег",slot:"offhand",health:12,defense:4}
 ];
 export function loadSave():GameSave{
@@ -39,12 +42,22 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  save.potions+=1;
 }
 export function craft(save:GameSave,recipe:string){
- if(recipe==="bronze-sword"){if(save.materials.ore<8||save.materials.wood<3)throw new Error("Недостаточно материалов");save.materials.ore-=8;save.materials.wood-=3;save.inventory.push("bronze-sword");}
- else if(recipe==="oak-buckler"){if(save.materials.ore<4||save.materials.wood<5)throw new Error("Недостаточно материалов");save.materials.ore-=4;save.materials.wood-=5;save.inventory.push("oak-buckler");}
+ const weaponRecipes:Record<string,{ore:number;wood:number}>={
+  "bronze-sword":{ore:8,wood:3},"ether-staff":{ore:5,wood:5},
+  "healing-staff":{ore:6,wood:4},"hunter-bow":{ore:4,wood:7},"tiger-claws":{ore:9,wood:2}
+ };
+ const weaponCost=weaponRecipes[recipe];
+ if(weaponCost){
+  if(save.inventory.includes(recipe))throw new Error("Это оружие уже создано");
+  if(save.materials.ore<weaponCost.ore||save.materials.wood<weaponCost.wood)throw new Error("Недостаточно материалов");
+  save.materials.ore-=weaponCost.ore;save.materials.wood-=weaponCost.wood;save.inventory.push(recipe);
+ }
+ else if(recipe==="oak-buckler"){if(save.inventory.includes(recipe))throw new Error("Этот предмет уже создан");if(save.materials.ore<4||save.materials.wood<5)throw new Error("Недостаточно материалов");save.materials.ore-=4;save.materials.wood-=5;save.inventory.push("oak-buckler");}
  else if(recipe==="healing-potion"){if(save.materials.herbs<4)throw new Error("Недостаточно трав");save.materials.herbs-=4;save.potions+=2;}
  else throw new Error("Неизвестный рецепт");
 }
 export function equip(save:GameSave,hero:HeroId,gearId:string){
  const item=GEAR.find(g=>g.id===gearId);if(!item||!save.inventory.includes(gearId))throw new Error("Предмет недоступен");
+ if(item.slot==="weapon"&&item.heroineId!==hero)throw new Error("Это оружие предназначено для другой героини");
  save.gear[hero][item.slot]=gearId;
 }

@@ -5,6 +5,21 @@ function fresh():GameSave{return structuredClone(DEFAULT_SAVE);}
 describe("campaign progression and workshop",()=>{
  it("crafts equipment from gathered materials",()=>{const s=fresh();craft(s,"bronze-sword");expect(s.inventory).toContain("bronze-sword");expect(s.materials.ore).toBe(4);});
  it("rejects crafting when materials are missing",()=>{const s=fresh();s.materials.ore=0;expect(()=>craft(s,"bronze-sword")).toThrow("Недостаточно материалов");});
+ it("gives every heroine a distinct signature weapon and prevents cross-equipping",()=>{
+  const s=fresh();
+  for(const id of ["bronze-sword","ether-staff","healing-staff","hunter-bow","tiger-claws"])craft(s,id);
+  expect(GEAR.filter(g=>g.slot==="weapon")).toHaveLength(5);
+  for(const weapon of GEAR.filter(g=>g.slot==="weapon")){
+   expect(()=>equip(s,"warrior",weapon.id)).toThrow("предназначено для другой героини");
+   equip(s,weapon.heroineId!,weapon.id);
+  }
+  expect(s.gear.warrior.weapon).toBe("bronze-sword");
+  expect(s.gear.mage.weapon).toBe("ether-staff");
+  expect(s.gear.healer.weapon).toBe("healing-staff");
+  expect(s.gear.rogue.weapon).toBe("hunter-bow");
+  expect(s.gear.beast.weapon).toBe("tiger-claws");
+ });
+ it("does not allow crafting duplicate signature weapons",()=>{const s=fresh();craft(s,"bronze-sword");expect(()=>craft(s,"bronze-sword")).toThrow("уже создано");});
  it("equips crafted gear and makes it available to the party",()=>{const s=fresh();craft(s,"oak-buckler");equip(s,"warrior","oak-buckler");expect(s.gear.warrior.offhand).toBe("oak-buckler");expect(GEAR.find(g=>g.id===s.gear.warrior.offhand)?.health).toBe(18);});
  it("clearing a route node unlocks the next one and grants resources once",()=>{const s=fresh();rewardNode(s,"forest-path",2);expect(s.unlockedNode).toBe(2);expect(s.coins).toBe(48);const ore=s.materials.ore;rewardNode(s,"forest-path",3);expect(s.materials.ore).toBe(ore);expect(s.bestStars["forest-path"]).toBe(3);});
 });
