@@ -12,7 +12,7 @@ export function startBattleDemo(root:HTMLElement){
    <section class="roster-head"><div><div class="eyebrow">ВАША КОМАНДА</div><h3>Героини Эстериона</h3></div><span>Нажмите на карточку, чтобы добавить или убрать героиню</span></section>
    <section class="roster-grid"></section><footer class="footer-line">ДЕМО БОЕВОЙ СИСТЕМЫ · БАЛАНС И ЧИСЛА ВРЕМЕННЫЕ</footer>`;
   const grid=shell.querySelector(".roster-grid")!;
-  for(const h of HEROES){const card=el("button",`hero-pick ${selected.includes(h.id)?"chosen":""}`,`<div class="hero-art ${h.id}"><span>${roleArt[h.id]}</span></div><div class="hero-info"><div class="hero-role">${h.role}</div><b>${h.name}</b><p>${h.tagline}</p><small>HP ${h.hp} · ATK ${h.attack}</small></div><i>${selected.includes(h.id)?"✓":"＋"}</i>`);card.onclick=()=>{if(selected.includes(h.id))selected=selected.filter(x=>x!==h.id);else if(selected.length<3)selected.push(h.id);renderSetup();};grid.appendChild(card);}
+  for(const h of HEROES){const card=el("button",`hero-pick ${selected.includes(h.id)?"chosen":""}`,`<div class="hero-art ${h.id}"><span>${roleArt[h.id as HeroId]}</span></div><div class="hero-info"><div class="hero-role">${h.role}</div><b>${h.name}</b><p>${h.tagline}</p><small>HP ${h.hp} · ATK ${h.attack}</small></div><i>${selected.includes(h.id)?"✓":"＋"}</i>`);card.onclick=()=>{if(selected.includes(h.id))selected=selected.filter(x=>x!==h.id);else if(selected.length<3)selected.push(h.id);renderSetup();};grid.appendChild(card);}
   shell.querySelector<HTMLButtonElement>("#start")!.onclick=start;root.replaceChildren(shell);
  }
  function render(){
