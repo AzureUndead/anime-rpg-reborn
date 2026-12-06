@@ -40,6 +40,7 @@ export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;at
  "boundary-gate":{waves:[[{id:"gate-acolyte-a",name:"Послушник Предела",hp:125,attack:17,defense:5,role:"support"},{id:"gate-acolyte-b",name:"Проклинатель Предела",hp:105,attack:21,defense:4,role:"caster"},{id:"gate-warden",name:"Страж заставы",hp:205,attack:24,defense:10,role:"bruiser"}],[{id:"boundary-keeper",name:"Хранитель Предела",hp:430,attack:31,defense:13,role:"bruiser"},{id:"boundary-oracle",name:"Оракул Предела",hp:165,attack:22,defense:6,role:"caster"}]]}
 };
 export function hasEncounter(encounterId:string){return Object.prototype.hasOwnProperty.call(ENCOUNTERS,encounterId);}
+export function encounterPreview(encounterId:string){return ENCOUNTERS[encounterId]?.waves[0]??[];}
 function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&u.alive)}
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
