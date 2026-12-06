@@ -7,7 +7,8 @@ describe("campaign progression and workshop",()=>{
  it("rejects crafting when materials are missing",()=>{const s=fresh();s.materials.ore=0;expect(()=>craft(s,"bronze-sword")).toThrow("Недостаточно материалов");});
  it("gives every heroine a distinct signature weapon and prevents cross-equipping",()=>{
   const s=fresh();
-  s.materials.ore=100;s.materials.wood=100;\n  for(const id of ["bronze-sword","ether-staff","healing-staff","hunter-bow","tiger-claws"])craft(s,id);
+  s.materials.ore=100;s.materials.wood=100;
+  for(const id of ["bronze-sword","ether-staff","healing-staff","hunter-bow","tiger-claws"])craft(s,id);
   expect(GEAR.filter(g=>g.slot==="weapon")).toHaveLength(5);
   for(const weapon of GEAR.filter(g=>g.slot==="weapon")){
    expect(()=>equip(s,"warrior",weapon.id)).toThrow("предназначено для другой героини");
