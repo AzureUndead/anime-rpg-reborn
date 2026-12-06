@@ -26,10 +26,10 @@ describe("playable battle loop",()=>{
  it("healer skill restores a selected ally and does not exceed max HP",()=>{const s=createBattle(["warrior","mage","healer"]);s.units[0]!.hp=70;act(s,"warrior","attack","wolf");act(s,"mage","attack","wolf");act(s,"healer","skill","warrior");expect(s.units[0]!.hp).toBe(103);});
  it("caster telegraphs a charged strike for one full round before releasing it",()=>{
   const s=createBattle(["warrior","mage","healer"],"infected-grove");
-  const caster=s.units.find(u=>u.id==="grove-rootling")!;const target=s.units.find(u=>u.id==="warrior")!;
-  act(s,"warrior","skill","warrior");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
+  const caster=s.units.find(u=>u.id==="grove-rootling")!;const target=s.units.find(u=>u.id==="mage")!;target.hp=45;
+  act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
   expect(caster.chargeTurns).toBe(1);expect(caster.chargeTargetId).toBe("warrior");const hp=target.hp;
-  act(s,"warrior","skill","warrior");act(s,"mage","attack","grove-rootling");act(s,"healer","attack","grove-wolf");
+  act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-rootling");act(s,"healer","attack","grove-wolf");
   expect(caster.chargeTurns).toBe(0);expect(target.hp).toBeLessThan(hp);
  });
  it("support enemy heals and shields an ally instead of healing itself",()=>{

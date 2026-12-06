@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {craft,DEFAULT_SAVE,equip,GEAR,rewardNode} from "../src/engine/campaign";
+import {craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode} from "../src/engine/campaign";
 import type {GameSave} from "../src/engine/campaign";
 function fresh():GameSave{return structuredClone(DEFAULT_SAVE);}
 describe("campaign progression and workshop",()=>{
@@ -11,7 +11,7 @@ describe("campaign progression and workshop",()=>{
   for(const id of ["bronze-sword","ether-staff","healing-staff","hunter-bow","tiger-claws"])craft(s,id);
   expect(GEAR.filter(g=>g.slot==="weapon")).toHaveLength(5);
   for(const weapon of GEAR.filter(g=>g.slot==="weapon")){
-   expect(()=>equip(s,"warrior",weapon.id)).toThrow("предназначено для другой героини");
+   expect(()=>equip(s,weapon.heroineId==="warrior"?"mage":"warrior",weapon.id)).toThrow("предназначено для другой героини");
    equip(s,weapon.heroineId!,weapon.id);
   }
   expect(s.gear.warrior.weapon).toBe("bronze-sword");
