@@ -77,3 +77,18 @@ test("a selected target resolves the heroine action immediately",async({page})=>
  await expect(wolf.locator(".unit-health i")).not.toHaveCSS("width",before);
  await expect(page.locator("#confirm")).toHaveCount(0);
 });
+
+
+test("heroine atlas shows six subclass portraits and equips the chosen portrait in battle",async({page})=>{
+ await page.getByRole("button",{name:"Героини"}).click();
+ const card=page.locator(".hero-manage-card").filter({hasText:"Аурелия"});
+ await expect(card.locator(".subclass-portrait")).toHaveCount(6);
+ await card.locator("[data-subclass-card='warrior:samurai']").click();
+ await expect(card.locator("[data-subclass='warrior']")).toHaveValue("samurai");
+ await expect(card.locator(".subclass-portrait.selected")).toContainText("Самурай");
+ await page.locator("#prepare").count();
+ await page.getByRole("button",{name:"Карта"}).click();
+ await page.locator("#prepare").click();
+ await page.locator("#enter").click();
+ await expect(page.locator(".heroine-unit").first().locator("img")).toHaveAttribute("src",/aurelia-samurai.webp/);
+});
