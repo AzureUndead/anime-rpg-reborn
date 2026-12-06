@@ -1,7 +1,7 @@
 import {act,battleStars,createBattle,currentHero,enemyIntent,HEROES,usePotion,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
 import {craft,GEAR,loadSave,NODES,saveGame,SUBCLASSES,rewardNode} from "../engine/campaign";
 type Screen="map"|"roster"|"workshop"|"battle";
-const $=(s:ParentNode,q:string)=>s.querySelector<HTMLElement>(q)!;
+const $=(q:string,s:ParentNode)=>s.querySelector<HTMLElement>(q)!;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
 export function startGame(root:HTMLElement){
  let save=loadSave(),screen:Screen="map",nodeId="forest-path",battle:BattleState|null=null,action:HeroAction="attack",targetId="wolf",message="",resultStars=0;
