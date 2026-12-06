@@ -10,7 +10,10 @@ export const NODES=[
  {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
  {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
  {id:"old-mill",index:3,name:"Старая мельница",area:"Забытый лес",kind:"Испытание",description:"В глубине леса проснулся источник скверны.",reward:"Руда ×6 · Эфирный осколок",encounter:"old-mill"},
- {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"watchtower"}
+ {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"watchtower"},
+ {id:"infected-grove",index:5,name:"Заражённая чаща",area:"Сердце Забытого леса",kind:"Тактическое испытание",description:"Шаман поддерживает стаю, а корневые паразиты готовят пробивающие залпы.",reward:"Руда ×7 · Травы ×4",encounter:"infected-grove"},
+ {id:"ether-well",index:6,name:"Эфирный колодец",area:"Старые руины",kind:"Серия сражений",description:"Два заклинателя охраняют источник, пока стражи восстанавливают их защиту.",reward:"Руда ×8 · Древесина ×5",encounter:"ether-well"},
+ {id:"boundary-gate",index:7,name:"Застава Предела",area:"Северный тракт",kind:"Босс",description:"Послушники удерживают проход, пока древний страж накапливает силу.",reward:"Редкий эфирный материал",encounter:"boundary-gate"}
 ] as const;
 export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string}[]> = {
  warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы"],["guardian","Страж","Щиты и прикрытие всего отряда"],["samurai","Самурай","Серия быстрых ударов"],["paladin","Паладин","Защита и восстановление"],["avenger","Мститель","Сильнее при низком здоровье"],["stone-guard","Каменный страж","Тяжёлая броня и стойкость"]].map(([id,name,description])=>({id,name,description})),

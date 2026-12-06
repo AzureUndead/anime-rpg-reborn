@@ -24,6 +24,23 @@ describe("playable battle loop",()=>{
   expect(()=>act(s,"mage","attack","wolf")).toThrow("Сейчас ход другой героини");
  });
  it("healer skill restores a selected ally and does not exceed max HP",()=>{const s=createBattle(["warrior","mage","healer"]);s.units[0]!.hp=70;act(s,"warrior","attack","wolf");act(s,"mage","attack","wolf");act(s,"healer","skill","warrior");expect(s.units[0]!.hp).toBe(103);});
+ it("caster telegraphs a charged strike for one full round before releasing it",()=>{
+  const s=createBattle(["warrior","mage","healer"],"infected-grove");
+  const caster=s.units.find(u=>u.id==="grove-rootling")!;const target=s.units.find(u=>u.id==="warrior")!;
+  act(s,"warrior","skill","warrior");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
+  expect(caster.chargeTurns).toBe(1);expect(caster.chargeTargetId).toBe("warrior");const hp=target.hp;
+  act(s,"warrior","skill","warrior");act(s,"mage","attack","grove-rootling");act(s,"healer","attack","grove-wolf");
+  expect(caster.chargeTurns).toBe(0);expect(target.hp).toBeLessThan(hp);
+ });
+ it("support enemy heals and shields an ally instead of healing itself",()=>{
+  const s=createBattle(["warrior","mage","healer"],"infected-grove");const support=s.units.find(u=>u.id==="grove-shaman")!;const wolf=s.units.find(u=>u.id==="grove-wolf")!;
+  wolf.hp-=35;const before=support.hp;act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
+  expect(wolf.hp).toBeGreaterThan(0);expect(support.hp).toBe(before);expect(wolf.shield).toBeGreaterThan(0);
+ });
+ it("rogue mark action also deals immediate damage before setting up the next hit",()=>{
+  const s=createBattle(["rogue","warrior","healer"]);const wolf=s.units.find(u=>u.id==="wolf")!;const before=wolf.hp;act(s,"rogue","skill","wolf");
+  expect(wolf.hp).toBeLessThan(before);expect(wolf.marked).toBe(true);
+ });
  it("mage applies burn and burn ticks at enemy phase",()=>{const s=createBattle(["mage","warrior","healer"]);act(s,"mage","skill","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(2);act(s,"warrior","attack","wolf");act(s,"healer","attack","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(1);});
  it("rage is shared and can only be used when full",()=>{const s=createBattle(["mage","warrior","healer"]);expect(()=>act(s,"mage","rage","wolf")).toThrow();s.rage=100;act(s,"mage","rage","wolf");expect(s.rage).toBe(0);});
  it("adds rage once per basic attack, not once per internal damage calculation",()=>{const s=createBattle(["warrior","mage","healer"]);act(s,"warrior","attack","wolf");expect(s.rage).toBe(8);});

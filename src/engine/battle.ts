@@ -2,7 +2,7 @@ export type HeroId = "warrior" | "mage" | "healer" | "rogue" | "beast";
 export type Side = "heroes" | "enemies";
 export interface Unit {
   id:string; name:string; side:Side; hp:number; maxHp:number; attack:number; defense:number;
-  guardTurns:number; burnTurns:number; burnDamage:number; marked:boolean; alive:boolean;
+  guardTurns:number; burnTurns:number; burnDamage:number; marked:boolean; alive:boolean; chargeTurns:number; chargeTargetId:string|null;
   shield:number; stunned:boolean; role:"bruiser"|"support"|"caster";
 }
 export interface BattleState {
@@ -34,18 +34,21 @@ export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;at
   [{id:"shaman",name:"Лесной шаман",hp:100,attack:15,defense:4,role:"support"},{id:"rootling2",name:"Гнилой росток",hp:86,attack:13,defense:3,role:"caster"}],
   [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:25,defense:8,role:"bruiser"}]
  ]},
- "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:23,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:28,defense:11,role:"bruiser"}]]}
+ "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:23,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:28,defense:11,role:"bruiser"}]]},
+ "infected-grove":{waves:[[{id:"grove-wolf",name:"Вожак чащи",hp:150,attack:21,defense:6,role:"bruiser"},{id:"grove-rootling",name:"Корневой стрелок",hp:92,attack:18,defense:4,role:"caster"},{id:"grove-shaman",name:"Шаман-целитель",hp:108,attack:13,defense:4,role:"support"}],[{id:"grove-alpha",name:"Матёрый заражённый",hp:265,attack:27,defense:8,role:"bruiser"},{id:"grove-acolyte",name:"Плетельщик корней",hp:125,attack:19,defense:5,role:"caster"}]]},
+ "ether-well":{waves:[[{id:"well-caster-a",name:"Эфирный заклинатель",hp:118,attack:20,defense:4,role:"caster"},{id:"well-caster-b",name:"Ученик колодца",hp:96,attack:17,defense:3,role:"caster"},{id:"well-guard",name:"Рунный хранитель",hp:155,attack:17,defense:10,role:"support"}],[{id:"well-sentinel",name:"Страж источника",hp:310,attack:29,defense:12,role:"bruiser"},{id:"well-priest",name:"Жрец эфира",hp:145,attack:18,defense:5,role:"support"}]]},
+ "boundary-gate":{waves:[[{id:"gate-acolyte-a",name:"Послушник Предела",hp:125,attack:17,defense:5,role:"support"},{id:"gate-acolyte-b",name:"Проклинатель Предела",hp:105,attack:21,defense:4,role:"caster"},{id:"gate-warden",name:"Страж заставы",hp:205,attack:24,defense:10,role:"bruiser"}],[{id:"boundary-keeper",name:"Хранитель Предела",hp:430,attack:31,defense:13,role:"bruiser"},{id:"boundary-oracle",name:"Оракул Предела",hp:165,attack:22,defense:6,role:"caster"}]]}
 };
 export function hasEncounter(encounterId:string){return Object.prototype.hasOwnProperty.call(ENCOUNTERS,encounterId);}
 function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&u.alive)}
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
-function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false};}
+function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null};}
 export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
  if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
- const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,role:"bruiser" as const};});
+ const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,role:"bruiser" as const};});
  return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
 function hit(s:BattleState,source:Unit,target:Unit,raw:number){
@@ -71,11 +74,17 @@ function enemyPhase(s:BattleState){
  if(allEnemies(s).length===0){nextWave(s);return;}
  for(const enemy of alive(s,"enemies")){
   const heroes=alive(s,"heroes");if(!heroes.length)break;
-  if(enemy.stunned){enemy.stunned=false;note(s,`${enemy.name} пропускает ход: оглушён.`);continue;}
-  const target=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
+  if(enemy.stunned){enemy.stunned=false;note(s,enemy.name+" пропускает ход: оглушён.");continue;}
+  const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
+  if(enemy.role==="support"){
+   const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+   if(wounded){const heal=Math.min(24,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=8;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
+  }
   let raw=enemy.attack;
-  if(enemy.role==="support"){const wounded=alive(s,"enemies").filter(e=>e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(wounded){const heal=Math.min(18,wounded.maxHp-wounded.hp);wounded.hp+=heal;note(s,`${enemy.name} лечит ${wounded.name} на ${heal}.`);continue;}raw=Math.max(5,raw-3);}
-  if(enemy.role==="caster"){target.guardTurns=Math.max(0,target.guardTurns-1);raw+=3;note(s,`${enemy.name} готовит пронзающий выстрел.`);}
+  if(enemy.role==="caster"){
+   if(enemy.chargeTurns===0){enemy.chargeTurns=1;enemy.chargeTargetId=target.id;note(s,enemy.name+" начинает заряжать пронзающий выстрел по "+target.name+"!");continue;}
+   raw=Math.floor(raw*1.8);enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" выпускает заряженный выстрел!");
+  }
   const amount=Math.max(1,Math.floor(raw-target.defense-(target.guardTurns>0?Math.ceil(raw*.55):0)));
   const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;const dealt=amount-absorbed;
   target.hp=Math.max(0,target.hp-dealt);target.alive=target.hp>0;if(target.guardTurns>0)target.guardTurns--;
@@ -107,7 +116,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
   if(heroId==="warrior"){if(target.side!=="heroes")throw new Error("Выберите союзницу для защиты");target.guardTurns=2;target.shield+=12;note(s,`${hero.name} прикрывает ${target.name}: защита действует 2 хода.`);}
   if(heroId==="mage"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,hero.attack+12);if(target.alive){target.burnTurns=2;target.burnDamage=8;note(s,`${target.name} охвачен пламенем!`);}}
   if(heroId==="healer"){if(target.side!=="heroes")throw new Error("Выберите союзницу");const healed=Math.min(38,target.maxHp-target.hp);target.hp+=healed;note(s,`${hero.name} восстанавливает ${target.name} ${healed} здоровья.`);}
-  if(heroId==="rogue"){if(target.side!=="enemies")throw new Error("Выберите врага");target.marked=true;note(s,`${target.name} помечен: следующая атака по нему усилена.`);}
+  if(heroId==="rogue"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*.65));if(target.alive){target.marked=true;note(s,target.name+" помечен: следующая атака по нему усилена.");}}
   if(heroId==="beast"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*1.65));}
   s.rage=Math.min(100,s.rage+6);
  }else{
@@ -140,7 +149,8 @@ export function currentHero(s:BattleState){
  return null;
 }
 export function enemyIntent(s:BattleState,enemy:Unit){
- if(enemy.role==="support")return alive(s,"enemies").some(e=>e.hp<e.maxHp)?"Лечение союзника":"Подготовка чар";
+ if(enemy.role==="support")return alive(s,"enemies").some(e=>e.id!==enemy.id&&e.hp<e.maxHp)?"Лечение + щит союзнику":"Ожидание";
+ if(enemy.role==="caster"){const target=enemy.chargeTargetId?alive(s,"heroes").find(h=>h.id===enemy.chargeTargetId):undefined;return enemy.chargeTurns>0?"Заряженный выстрел · "+(target?.name??"цель сменится")+" · опасно":"Прицеливание · следующий выстрел усилен";}
  const heroes=alive(s,"heroes");if(!heroes.length)return "Нет цели";
  const t=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
  return enemy.role==="caster"?`Пробивающий выстрел · ${t.name}`:`Удар по ${t.name} · ~${Math.max(1,enemy.attack-t.defense)} урона`;
