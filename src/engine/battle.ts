@@ -1,94 +1,138 @@
 export type HeroId = "warrior" | "mage" | "healer" | "rogue" | "beast";
 export type Side = "heroes" | "enemies";
 export interface Unit {
-  id: string; name: string; side: Side; hp: number; maxHp: number; attack: number; defense: number;
-  guardTurns: number; burnTurns: number; burnDamage: number; marked: boolean; alive: boolean;
+  id:string; name:string; side:Side; hp:number; maxHp:number; attack:number; defense:number;
+  guardTurns:number; burnTurns:number; burnDamage:number; marked:boolean; alive:boolean;
+  shield:number; stunned:boolean; role:"bruiser"|"support"|"caster";
 }
 export interface BattleState {
-  units: Unit[]; party: HeroId[]; activeIndex: number; turn: number; rage: number;
-  phase: "heroes" | "enemies" | "victory" | "defeat"; log: string[]; acted: string[];
+  units:Unit[]; party:HeroId[]; activeIndex:number; turn:number; rage:number;
+  phase:"heroes"|"enemies"|"victory"|"defeat"; log:string[]; acted:string[];
+  wave:number; waveCount:number; potions:number; potionsUsed:string[];
+  defeated:number; initialHp:number; encounterId:string;
 }
-export type HeroAction = "attack" | "skill" | "rage";
-export const HEROES: {id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string}[] = [
-  {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Снижает следующий полученный урон выбранной союзницы на 60%",hp:150,attack:24,defense:13,rage:"Боевой приказ: вся команда получает щит"},
-  {id:"mage",name:"Мира",role:"Чародейка",tagline:"Магия и урон по области",skill:"Огненная печать",skillText:"Наносит урон и поджигает цель на 2 хода",hp:94,attack:30,defense:5,rage:"Метеор: мощный удар по всем врагам"},
-  {id:"healer",name:"Селена",role:"Целительница",tagline:"Лечение и поддержка",skill:"Живительный свет",skillText:"Восстанавливает выбранной союзнице 38 здоровья",hp:118,attack:17,defense:8,rage:"Благословение: лечит всю команду"},
-  {id:"rogue",name:"Лианна",role:"Следопыт",tagline:"Метки и точечный урон",skill:"Охотничья метка",skillText:"Помечает врага: следующая атака по нему наносит +18 урона",hp:106,attack:26,defense:7,rage:"Шквал стрел: атакует всех врагов"},
-  {id:"beast",name:"Тигрица",role:"Зверолюдка",tagline:"Натиск и разрушение",skill:"Разрывающий выпад",skillText:"Наносит цели 1.65× урона атаки",hp:132,attack:29,defense:9,rage:"Звериный рёв: тяжёлый удар и ослабление врагов"}
+export type HeroAction = "attack"|"skill"|"rage";
+export type PotionKind = "healing"|"rage";
+export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string;portrait:string}[]=[
+ {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Союзница получает защиту на 2 хода",hp:150,attack:24,defense:13,rage:"Боевой приказ: весь отряд получает щит",portrait:"aurelia"},
+ {id:"mage",name:"Мира",role:"Чародейка",tagline:"Магия и урон по области",skill:"Огненная печать",skillText:"Урон и горение на 2 хода",hp:94,attack:30,defense:5,rage:"Метеор: мощный удар по всем врагам",portrait:"mira"},
+ {id:"healer",name:"Селена",role:"Целительница",tagline:"Лечение и поддержка",skill:"Живительный свет",skillText:"Восстанавливает союзнице 38 здоровья",hp:118,attack:17,defense:8,rage:"Благословение: лечит всю команду",portrait:"selena"},
+ {id:"rogue",name:"Лианна",role:"Следопыт",tagline:"Метки и точечный урон",skill:"Охотничья метка",skillText:"Следующая атака по цели наносит больше урона",hp:106,attack:26,defense:7,rage:"Шквал стрел: поражает всех врагов",portrait:"lianna"},
+ {id:"beast",name:"Тигрица",role:"Зверолюдка",tagline:"Натиск и разрушение",skill:"Разрывающий выпад",skillText:"Мощный удар по одной цели",hp:132,attack:29,defense:9,rage:"Звериный рёв: тяжёлый удар и ослабление",portrait:"tigress"}
 ];
-const ENEMIES = [
-  {id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,emoji:"🐺"},
-  {id:"shaman",name:"Лесной шаман",hp:86,attack:14,defense:3,emoji:"🧙"}
-];
-export function createBattle(party:HeroId[]):BattleState {
-  if(party.length!==3 || new Set(party).size!==3) throw new Error("Выберите ровно трёх разных героинь");
-  const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true}});
-  const enemies=ENEMIES.map(e=>({...e,side:"enemies" as const,maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true}));
-  return {units:[...heroes,...enemies],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["На тропе Эстериона появились порчёные твари. Команда готова к бою."],acted:[]};
-}
-function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,12)}
-function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
+const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
+ "forest-path":{waves:[[
+  {id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"},
+  {id:"shaman",name:"Лесной шаман",hp:86,attack:14,defense:3,role:"support"}
+ ]]},
+ "mossy-bridge":{waves:[
+  [{id:"wolf",name:"Порченый волк",hp:105,attack:17,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:11,defense:2,role:"caster"}],
+  [{id:"shaman",name:"Старший шаман",hp:132,attack:16,defense:5,role:"support"},{id:"wolf2",name:"Вожак стаи",hp:128,attack:21,defense:6,role:"bruiser"}]
+ ]},
+ "old-mill":{waves:[
+  [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"}],
+  [{id:"shaman",name:"Лесной шаман",hp:100,attack:15,defense:4,role:"support"},{id:"rootling2",name:"Гнилой росток",hp:86,attack:13,defense:3,role:"caster"}],
+  [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:25,defense:8,role:"bruiser"}]
+ ]}
+};
 function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&u.alive)}
-function hit(s:BattleState,source:Unit,target:Unit,raw:number){
-  const marked=target.marked;const amount=Math.max(1,Math.floor(raw-target.defense+(marked?18:0)));
-  target.marked=false;target.hp=Math.max(0,target.hp-amount);target.alive=target.hp>0;
-  note(s,`${source.name} наносит ${target.name} ${amount} урона.`);
-  if(!target.alive)note(s,`${target.name} повержен.`);
-  return amount;
+function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
+function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
+function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false};}
+export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
+ if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
+ const encounter=ENCOUNTERS[encounterId]??ENCOUNTERS["forest-path"]!;
+ const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,role:"bruiser" as const};});
+ return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
-function finishHeroAction(s:BattleState){
-  if(alive(s,"enemies").length===0){s.phase="victory";note(s,"Победа! Тропа снова безопасна.");return;}
-  s.acted.push(s.units.find(u=>u.side==="heroes"&&u.id===s.party[s.activeIndex])?.id??"");
-  const next=s.party.findIndex((id,i)=>i>s.activeIndex&&get(s,id).alive&&!s.acted.includes(id));
-  if(next>=0){s.activeIndex=next;return;}
-  s.phase="enemies";
-  enemyPhase(s);
+function hit(s:BattleState,source:Unit,target:Unit,raw:number){
+ const bonus=target.marked?Math.round(raw*.35):0;const guarded=target.guardTurns>0;
+ const amount=Math.max(1,Math.floor(raw+bonus-target.defense-(guarded?Math.ceil(raw*.55):0)));
+ target.marked=false;const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;
+ const dealt=amount-absorbed;target.hp=Math.max(0,target.hp-dealt);target.alive=target.hp>0;
+ s.rage=Math.min(100,s.rage+8);note(s,absorbed? `${source.name} наносит ${target.name} ${dealt} урона (щит поглотил ${absorbed}).`:`${source.name} наносит ${target.name} ${dealt} урона.`);
+ if(!target.alive){s.defeated++;note(s,`${target.name} повержен.`);}
+ return dealt;
+}
+function allEnemies(s:BattleState){return alive(s,"enemies");}
+function nextWave(s:BattleState){
+ const encounter=ENCOUNTERS[s.encounterId]??ENCOUNTERS["forest-path"]!;
+ if(s.wave>=s.waveCount){s.phase="victory";note(s,"Победа! Последняя волна повержена.");return;}
+ s.wave++;const enemies=encounter.waves[s.wave-1]!.map(makeEnemy);s.units.push(...enemies);
+ note(s,`ВОЛНА ${s.wave} / ${s.waveCount}. Из чащи выходят новые противники!`);
+ s.acted=[];s.activeIndex=0;s.phase="heroes";
 }
 function enemyPhase(s:BattleState){
-  // Damage-over-time resolves before enemies act.
-  for(const e of alive(s,"enemies"))if(e.burnTurns>0){e.hp=Math.max(0,e.hp-e.burnDamage);e.burnTurns--;note(s,`${e.name} получает ${e.burnDamage} урона от ожога.`);if(e.hp===0)e.alive=false;}
-  for(const enemy of alive(s,"enemies")){
-    const heroes=alive(s,"heroes");if(!heroes.length)break;
-    // The intent shown in the UI is the same target used here.
-    const target=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
-    const guarded=target.guardTurns>0;const amount=Math.max(1,Math.floor(enemy.attack-target.defense-(guarded?Math.ceil(enemy.attack*.6):0)));
-    target.hp=Math.max(0,target.hp-amount);target.alive=target.hp>0;if(target.guardTurns>0)target.guardTurns--;
-    note(s,`${enemy.name} атакует ${target.name}: ${amount} урона${guarded?" (щит поглотил часть удара)":""}.`);
-  }
-  if(alive(s,"heroes").length===0){s.phase="defeat";note(s,"Отряд пал. Подготовьте другую тактику и попробуйте снова.");return;}
-  s.turn++;s.acted=[];s.activeIndex=s.party.findIndex(id=>get(s,id).alive);s.phase="heroes";
-  for(const h of alive(s,"heroes"))if(h.guardTurns>0)h.guardTurns--;
+ for(const e of alive(s,"enemies"))if(e.burnTurns>0){e.hp=Math.max(0,e.hp-e.burnDamage);e.burnTurns--;s.rage=Math.min(100,s.rage+5);note(s,`${e.name} получает ${e.burnDamage} урона от горения.`);if(e.hp===0){e.alive=false;s.defeated++;}}
+ if(allEnemies(s).length===0){nextWave(s);return;}
+ for(const enemy of alive(s,"enemies")){
+  const heroes=alive(s,"heroes");if(!heroes.length)break;
+  if(enemy.stunned){enemy.stunned=false;note(s,`${enemy.name} пропускает ход: оглушён.`);continue;}
+  const target=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
+  let raw=enemy.attack;
+  if(enemy.role==="support"){const wounded=alive(s,"enemies").filter(e=>e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(wounded){const heal=Math.min(18,wounded.maxHp-wounded.hp);wounded.hp+=heal;note(s,`${enemy.name} лечит ${wounded.name} на ${heal}.`);continue;}raw=Math.max(5,raw-3);}
+  if(enemy.role==="caster"){target.guardTurns=Math.max(0,target.guardTurns-1);raw+=3;note(s,`${enemy.name} готовит пронзающий выстрел.`);}
+  const amount=Math.max(1,Math.floor(raw-target.defense-(target.guardTurns>0?Math.ceil(raw*.55):0)));
+  const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;const dealt=amount-absorbed;
+  target.hp=Math.max(0,target.hp-dealt);target.alive=target.hp>0;if(target.guardTurns>0)target.guardTurns--;
+  s.rage=Math.min(100,s.rage+8);note(s,`${enemy.name} атакует ${target.name}: ${dealt} урона.`);
+  if(!target.alive)note(s,`${target.name} теряет сознание!`);
+ }
+ if(alive(s,"heroes").length===0){s.phase="defeat";note(s,"Отряд пал. Подготовьте другую тактику и попробуйте снова.");return;}
+ s.turn++;s.acted=[];s.potionsUsed=[];s.activeIndex=s.party.findIndex(id=>get(s,id).alive);s.phase="heroes";
+}
+function finishHeroAction(s:BattleState,heroId:HeroId){
+ if(allEnemies(s).length===0){nextWave(s);return;}
+ s.acted.push(heroId);
+ const next=s.party.findIndex((id,i)=>i>s.activeIndex&&get(s,id).alive&&!s.acted.includes(id));
+ if(next>=0){s.activeIndex=next;return;}
+ s.phase="enemies";enemyPhase(s);
 }
 export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:string){
-  if(s.phase!=="heroes")throw new Error("Сейчас нельзя действовать");
-  const expected=s.party.find(id=>get(s,id).alive&&!s.acted.includes(id));
-  if(expected!==heroId)throw new Error("Сейчас ход другой героини");
-  const hero=get(s,heroId);if(!hero.alive)throw new Error("Героиня не может действовать");
-  const target=get(s,targetId);if(!target.alive)throw new Error("Эта цель уже повержена");
-  if(action==="attack"){
-    if(target.side!=="enemies")throw new Error("Для атаки выберите врага");
-    hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+22);
-  } else if(action==="skill"){
-    if(heroId==="warrior"){if(target.side!=="heroes")throw new Error("Выберите союзницу для защиты");target.guardTurns=2;note(s,`${hero.name} прикрывает ${target.name} защитной стойкой.`);}
-    if(heroId==="mage"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,hero.attack+12);if(target.alive){target.burnTurns=2;target.burnDamage=8;note(s,`${target.name} горит!`);}}
-    if(heroId==="healer"){if(target.side!=="heroes")throw new Error("Выберите союзницу");const healed=Math.min(38,target.maxHp-target.hp);target.hp+=healed;note(s,`${hero.name} восстанавливает ${target.name} ${healed} здоровья.`);}
-    if(heroId==="rogue"){if(target.side!=="enemies")throw new Error("Выберите врага");target.marked=true;note(s,`${target.name} помечен. Следующая атака нанесёт дополнительный урон.`);}
-    if(heroId==="beast"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*1.65));}
-    s.rage=Math.min(100,s.rage+12);
-  } else {
-    if(s.rage<100)throw new Error("Шкала ярости ещё не заполнена");
-    s.rage=0;
-    if(heroId==="warrior"){for(const h of alive(s,"heroes"))h.guardTurns=2;note(s,"Боевой приказ! Весь отряд укрыт защитой.");}
-    if(heroId==="mage"){for(const e of alive(s,"enemies"))hit(s,hero,e,48);}
-    if(heroId==="healer"){for(const h of alive(s,"heroes")){const amount=Math.min(42,h.maxHp-h.hp);h.hp+=amount;note(s,`${h.name} восстановлено ${amount} здоровья.`);}}
-    if(heroId==="rogue"){for(const e of alive(s,"enemies"))hit(s,hero,e,32);}
-    if(heroId==="beast"){const e=alive(s,"enemies").sort((a,b)=>b.hp-a.hp)[0];if(e){hit(s,hero,e,66);e.attack=Math.max(4,e.attack-5);note(s,`${e.name} теряет 5 силы атаки.`);}}
-    note(s,`${hero.name} использует ярость!`);
-  }
-  if(alive(s,"enemies").length===0){s.phase="victory";note(s,"Победа! Враги отступили.");return;}
-  finishHeroAction(s);
+ if(s.phase!=="heroes")throw new Error("Сейчас нельзя действовать");
+ const expected=s.party.find(id=>get(s,id).alive&&!s.acted.includes(id));
+ if(expected!==heroId)throw new Error("Сейчас ход другой героини");
+ const hero=get(s,heroId);if(!hero.alive)throw new Error("Героиня не может действовать");
+ const target=get(s,targetId);if(!target.alive)throw new Error("Эта цель уже повержена");
+ if(action==="attack"){
+  if(target.side!=="enemies")throw new Error("Для атаки выберите врага");hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+8);
+ }else if(action==="skill"){
+  if(heroId==="warrior"){if(target.side!=="heroes")throw new Error("Выберите союзницу для защиты");target.guardTurns=2;target.shield+=12;note(s,`${hero.name} прикрывает ${target.name}: защита действует 2 хода.`);}
+  if(heroId==="mage"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,hero.attack+12);if(target.alive){target.burnTurns=2;target.burnDamage=8;note(s,`${target.name} охвачен пламенем!`);}}
+  if(heroId==="healer"){if(target.side!=="heroes")throw new Error("Выберите союзницу");const healed=Math.min(38,target.maxHp-target.hp);target.hp+=healed;note(s,`${hero.name} восстанавливает ${target.name} ${healed} здоровья.`);}
+  if(heroId==="rogue"){if(target.side!=="enemies")throw new Error("Выберите врага");target.marked=true;note(s,`${target.name} помечен: следующая атака по нему усилена.`);}
+  if(heroId==="beast"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*1.65));}
+  s.rage=Math.min(100,s.rage+6);
+ }else{
+  if(s.rage<100)throw new Error("Перец ярости ещё не заполнен");
+  s.rage=0;
+  if(heroId==="warrior"){for(const h of alive(s,"heroes")){h.guardTurns=2;h.shield+=18;}note(s,"Боевой приказ! Весь отряд защищён.");}
+  if(heroId==="mage"){for(const e of allEnemies(s))hit(s,hero,e,48);}
+  if(heroId==="healer"){for(const h of alive(s,"heroes")){const amount=Math.min(42,h.maxHp-h.hp);h.hp+=amount;h.burnTurns=0;}note(s,"Благословение восстанавливает отряд и снимает горение.");}
+  if(heroId==="rogue"){for(const e of allEnemies(s))hit(s,hero,e,32);}
+  if(heroId==="beast"){const e=allEnemies(s).sort((a,b)=>b.hp-a.hp)[0];if(e){hit(s,hero,e,66);e.attack=Math.max(4,e.attack-5);note(s,`${e.name} ослаблен.`);}}
+  note(s,`${hero.name} направляет Перец ярости!`);s.rage=0;
+ }
+ finishHeroAction(s,heroId);
+}
+export function usePotion(s:BattleState,heroId:HeroId,kind:PotionKind){
+ if(s.phase!=="heroes"||currentHero(s)!==heroId)throw new Error("Зелье можно использовать только в ход героини");
+ if(s.potions<=0)throw new Error("Зелья закончились");
+ if(s.potionsUsed.includes(heroId))throw new Error("Эта героиня уже использовала зелье в этом раунде");
+ const hero=get(s,heroId);
+ if(kind==="healing"){const healed=Math.min(45,hero.maxHp-hero.hp);if(healed===0)throw new Error("Здоровье уже полное");hero.hp+=healed;note(s,`${hero.name} выпивает лечебное зелье: +${healed} HP.`);}
+ else{const before=s.rage;s.rage=Math.min(100,s.rage+35);note(s,`Зелье ярости: шкала увеличена на ${s.rage-before}.`);}
+ s.potions--;s.potionsUsed.push(heroId);
 }
 export function currentHero(s:BattleState){return s.party.find(id=>get(s,id).alive&&!s.acted.includes(id))??null;}
-export function enemyIntent(s:BattleState,enemy:Unit){const heroes=alive(s,"heroes");if(!heroes.length)return "Нет цели";const t=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);return `Атакует ${t.name} · ~${Math.max(1,enemy.attack-t.defense)} урона`;}
-export function previewTarget(s:BattleState,id:string){return s.units.find(u=>u.id===id);}
-export function resetBattle(party:HeroId[]){return createBattle(party);}
+export function enemyIntent(s:BattleState,enemy:Unit){
+ if(enemy.role==="support")return alive(s,"enemies").some(e=>e.hp<e.maxHp)?"Лечение союзника":"Подготовка чар";
+ const heroes=alive(s,"heroes");if(!heroes.length)return "Нет цели";
+ const t=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
+ return enemy.role==="caster"?`Пробивающий выстрел · ${t.name}`:`Удар по ${t.name} · ~${Math.max(1,enemy.attack-t.defense)} урона`;
+}
+export function battleStars(s:BattleState){
+ const heroes=alive(s,"heroes");const ratio=heroes.reduce((n,h)=>n+h.hp,0)/Math.max(1,s.initialHp);
+ return ratio>=.72&&s.turn<=4?3:ratio>=.4?2:1;
+}
+export function resetBattle(party:HeroId[],encounterId="forest-path"){return createBattle(party,encounterId);}

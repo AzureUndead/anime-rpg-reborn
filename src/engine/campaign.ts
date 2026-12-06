@@ -1,0 +1,50 @@
+import type {HeroId} from "./battle";
+export interface Gear {id:string;name:string;slot:"weapon"|"offhand";attack?:number;health?:number;defense?:number}
+export interface GameSave {
+ version:number;unlockedNode:number;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
+ potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
+ inventory:string[];bestStars:Record<string,number>;
+}
+export const DEFAULT_SAVE:GameSave={version:1,unlockedNode:1,clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"mage",healer:"priestess",rogue:"trickster",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
+export const NODES=[
+ {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
+ {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
+ {id:"old-mill",index:3,name:"Старая мельница",area:"Забытый лес",kind:"Испытание",description:"В глубине леса проснулся источник скверны.",reward:"Руда ×6 · Эфирный осколок",encounter:"old-mill"},
+ {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"old-mill"}
+] as const;
+export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string}[]> = {
+ warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы"],["guardian","Страж","Щиты и прикрытие всего отряда"],["samurai","Самурай","Серия быстрых ударов"],["paladin","Паладин","Защита и восстановление"],["avenger","Мститель","Сильнее при низком здоровье"],["stone-guard","Каменный страж","Тяжёлая броня и стойкость"]].map(([id,name,description])=>({id,name,description})),
+ mage:[["mage","Маг","Стихийный урон по области"],["thunderbird","Громовержец","Молнии и ответный урон"],["rainbird","Дождевик","Ослабление и очищение"],["wizard","Волшебник","Цепные заклинания"],["illusionist","Иллюзионист","Точечный магический урон"],["stormcaller","Призыватель бури","Усиление урона по группе"]].map(([id,name,description])=>({id,name,description})),
+ healer:[["priestess","Жрица","Сильное лечение"],["druid","Друид","Лечение и природные эффекты"],["princess","Принцесса","Защитные благословения"],["bard","Бард","Поддержка и усиление"],["cleric","Попадья","Снятие негативных эффектов"],["witch","Ведьма","Яды и проклятия"]].map(([id,name,description])=>({id,name,description})),
+ rogue:[["trickster","Ловкач","Хитрость и снятие усилений"],["rogue","Жулик","Метки и точечный урон"],["spy","Шпион","Контроль и ослабление"],["marksman","Стрелок","Сильная дальняя атака"],["treasure-hunter","Свинопыт","Награды и добыча"],["hunter","Охотник","Охота на отмеченную цель"]].map(([id,name,description])=>({id,name,description})),
+ beast:[["berserker","Берсерк","Урон и натиск"],["raider","Рейдер","Серия атак"],["breaker","Сокрушитель","Пробивание защиты"],["warden","Хранитель","Выживание в затяжном бою"],["duelist","Дуэлянт","Усиление против одной цели"],["predator","Хищник","Добивание ослабленных врагов"]].map(([id,name,description])=>({id,name,description}))
+};
+export const GEAR:Gear[]=[
+ {id:"bronze-sword",name:"Бронзовый клинок",slot:"weapon",attack:5},
+ {id:"oak-buckler",name:"Дубовый щит",slot:"offhand",health:18,defense:2},
+ {id:"ether-staff",name:"Эфирный жезл",slot:"weapon",attack:8},
+ {id:"iron-charm",name:"Железный оберег",slot:"offhand",health:12,defense:4}
+];
+export function loadSave():GameSave{
+ try{const raw=localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);const parsed=JSON.parse(raw) as GameSave;if(parsed.version!==1) return structuredClone(DEFAULT_SAVE);return {...structuredClone(DEFAULT_SAVE),...parsed,materials:{...DEFAULT_SAVE.materials,...parsed.materials},gear:{...DEFAULT_SAVE.gear,...parsed.gear}};}catch{return structuredClone(DEFAULT_SAVE);}
+}
+export function saveGame(save:GameSave){localStorage.setItem("esterion-save-v1",JSON.stringify(save));}
+export function rewardNode(save:GameSave,nodeId:string,stars:number){
+ const node=NODES.find(n=>n.id===nodeId);if(!node)return;
+ if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);return;}
+ save.clearedNodes.push(nodeId);save.unlockedNode=Math.max(save.unlockedNode,node.index+1);save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);
+ save.coins+=node.index===1?18:node.index===2?26:35;
+ save.materials.ore+=node.index===1?3:node.index===2?4:6;
+ save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
+ save.potions+=1;
+}
+export function craft(save:GameSave,recipe:string){
+ if(recipe==="bronze-sword"){if(save.materials.ore<8||save.materials.wood<3)throw new Error("Недостаточно материалов");save.materials.ore-=8;save.materials.wood-=3;save.inventory.push("bronze-sword");}
+ else if(recipe==="oak-buckler"){if(save.materials.ore<4||save.materials.wood<5)throw new Error("Недостаточно материалов");save.materials.ore-=4;save.materials.wood-=5;save.inventory.push("oak-buckler");}
+ else if(recipe==="healing-potion"){if(save.materials.herbs<4)throw new Error("Недостаточно трав");save.materials.herbs-=4;save.potions+=2;}
+ else throw new Error("Неизвестный рецепт");
+}
+export function equip(save:GameSave,hero:HeroId,gearId:string){
+ const item=GEAR.find(g=>g.id===gearId);if(!item||!save.inventory.includes(gearId))throw new Error("Предмет недоступен");
+ save.gear[hero][item.slot]=gearId;
+}

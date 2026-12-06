@@ -8,3 +8,33 @@ describe("playable battle loop",()=>{
  it("rage is shared and can only be used when full",()=>{const s=createBattle(["mage","warrior","healer"]);expect(()=>act(s,"mage","rage","wolf")).toThrow();s.rage=100;act(s,"mage","rage","wolf");expect(s.rage).toBe(0);});
  it("marks the battle as victory when enemies are defeated",()=>{const s=createBattle(["beast","mage","healer"]);const wolf=s.units.find(x=>x.id==="wolf")!;const shaman=s.units.find(x=>x.id==="shaman")!;wolf.hp=1;shaman.hp=1;act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");expect(s.phase).toBe("victory");});
 });
+
+import {describe,expect,it} from "vitest";
+import {act,battleStars,createBattle,currentHero,usePotion} from "../src/engine/battle";
+describe("Angry Birds Epic-style encounter loop",()=>{
+ it("unlocks the next wave immediately after the current wave is cleared",()=>{
+  const s=createBattle(["warrior","mage","healer"],"mossy-bridge");
+  s.units.find(u=>u.id==="wolf")!.hp=1;s.units.find(u=>u.id==="rootling")!.hp=1;
+  act(s,"warrior","attack","wolf");act(s,"mage","attack","rootling");
+  expect(s.wave).toBe(2);expect(s.phase).toBe("heroes");
+  expect(s.units.some(u=>u.id==="wolf2"&&u.alive)).toBe(true);
+ });
+ it("allows one potion per heroine turn without spending the heroine's action",()=>{
+  const s=createBattle(["warrior","mage","healer"]);s.units.find(u=>u.id==="warrior")!.hp=90;
+  usePotion(s,"warrior","healing");
+  expect(s.units.find(u=>u.id==="warrior")!.hp).toBe(135);
+  expect(currentHero(s)).toBe("warrior");expect(s.potions).toBe(1);
+  expect(()=>usePotion(s,"warrior","rage")).toThrow("уже использовала");
+ });
+ it("rewards rage from enemy attacks and empties the chili after a rage action",()=>{
+  const s=createBattle(["mage","warrior","healer"]);s.units.find(u=>u.id==="wolf")!.hp=1000;
+  act(s,"mage","attack","wolf");act(s,"warrior","attack","wolf");act(s,"healer","attack","wolf");
+  expect(s.rage).toBeGreaterThan(0);s.rage=100;
+  act(s,"mage","rage","wolf");expect(s.rage).toBe(0);
+ });
+ it("awards a three-star result for a fast clean win",()=>{
+  const s=createBattle(["beast","mage","healer"]);s.units.find(u=>u.id==="wolf")!.hp=1;s.units.find(u=>u.id==="shaman")!.hp=1;
+  act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");
+  expect(s.phase).toBe("victory");expect(battleStars(s)).toBe(3);
+ });
+});

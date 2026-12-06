@@ -1,5 +1,5 @@
 import "./styles.css";
-import {startBattleDemo} from "./ui/battle-demo";
+import {startGame} from "./ui/game";
 const root=document.querySelector<HTMLDivElement>("#app");
 if(!root)throw new Error("Missing #app root");
-startBattleDemo(root);
+startGame(root);
