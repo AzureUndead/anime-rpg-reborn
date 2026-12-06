@@ -132,9 +132,12 @@ export function usePotion(s:BattleState,heroId:HeroId,kind:PotionKind){
  s.potions--;s.potionsUsed.push(heroId);
 }
 export function currentHero(s:BattleState){
- const selected=s.party[s.activeIndex];
- if(selected&&get(s,selected).alive&&!s.acted.includes(selected))return selected;
- return s.party.find(id=>get(s,id).alive&&!s.acted.includes(id))??null;
+ for(let offset=0;offset<s.party.length;offset++){
+  const index=(s.activeIndex+offset)%s.party.length;
+  const id=s.party[index]!;
+  if(get(s,id).alive&&!s.acted.includes(id))return id;
+ }
+ return null;
 }
 export function enemyIntent(s:BattleState,enemy:Unit){
  if(enemy.role==="support")return alive(s,"enemies").some(e=>e.hp<e.maxHp)?"Лечение союзника":"Подготовка чар";
