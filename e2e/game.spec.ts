@@ -32,7 +32,7 @@ test("player can craft, equip and keep an item after reload",async({page})=>{
 
 test("battle accepts three manual actions and advances to the next round",async({page})=>{
  await page.locator("#prepare").click();
- await expect(page.getByRole("heading",{name:"Выберите трёх героинь"})).toBeVisible();
+ await expect(page.locator(".section-title b")).toContainText("Выберите трёх героинь");
  await page.locator("#enter").click();
  await expect(page.locator(".battle-scene")).toBeVisible();
  await expect(page.locator(".heroine-unit")).toHaveCount(3);
