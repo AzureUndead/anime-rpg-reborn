@@ -131,7 +131,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
    case "duelist": enemyOnly();hit(s,hero,target,Math.floor(hero.attack*.75));if(target.alive)hit(s,hero,target,Math.floor(hero.attack*.75));break;
    case "paladin":{const dealt=strike(1.2);const wounded=team.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(wounded)heal(wounded,Math.floor(dealt*.4));break;}
    case "commander": allyOnly();buffTeam(.15);note(s,"Боевой приказ усиливает атаку отряда.");break;
-   case "rune-knight":{const dealt=strike(.9);if(target.alive){target.attack=Math.floor(target.attack*.7);note(s,target.name+" ослаблен руной.");}break;}
+   case "rune-knight":{strike(.9);if(target.alive){target.attack=Math.floor(target.attack*.7);note(s,target.name+" ослаблен руной.");}break;}
    case "pyromancer":strike(1.3);if(target.alive)burn(target,3,10);break;
    case "cryomancer":strike(.85);if(target.alive){target.stunned=true;target.attack=Math.floor(target.attack*.8);}break;
    case "thunderlord":enemyOnly();hit(s,hero,target,hero.attack);enemies.filter(e=>e.id!==target.id).forEach(e=>hit(s,hero,e,Math.floor(hero.attack*.6)));break;
