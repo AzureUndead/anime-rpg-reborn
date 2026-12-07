@@ -1,11 +1,11 @@
 import type {HeroId} from "./battle";
 export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number;ore:number;wood:number;herbs:number;blueprintCost:number}
 export interface GameSave {
- version:number;unlockedNode:number;blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
+ version:number;unlockedNode:number;forgeLevel:number;blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
  potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
  inventory:string[];bestStars:Record<string,number>;
 }
-export const DEFAULT_SAVE:GameSave={version:2,unlockedNode:1,blueprints:["bronze-sword","oak-buckler"],gearStars:{},clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
+export const DEFAULT_SAVE:GameSave={version:2,unlockedNode:1,forgeLevel:1,blueprints:["bronze-sword","oak-buckler"],gearStars:{},clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
 export const NODES=[
  {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
  {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
@@ -39,14 +39,14 @@ export function loadSave():GameSave{
  try{
   const raw=localStorage.getItem("esterion-save-v2")??localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);
   const old=JSON.parse(raw) as Partial<GameSave>;const save={...structuredClone(DEFAULT_SAVE),...old,version:2,blueprints:[...new Set([...(old.blueprints??[]),...(old.version===1?["bronze-sword","oak-buckler"]:[])])],gearStars:{...DEFAULT_SAVE.gearStars,...old.gearStars},materials:{...DEFAULT_SAVE.materials,...old.materials},gear:{...DEFAULT_SAVE.gear,...old.gear},subclasses:{...DEFAULT_SAVE.subclasses,...old.subclasses},bestStars:{...DEFAULT_SAVE.bestStars,...old.bestStars}};
-  save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
+  save.forgeLevel=Math.max(1,Math.min(3,Number(old.forgeLevel)||1));save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
   save.blueprints=save.blueprints.filter(id=>GEAR.some(g=>g.id===id));return save;
  }catch{return structuredClone(DEFAULT_SAVE);}
 }
 export function saveGame(save:GameSave){save.version=2;localStorage.setItem("esterion-save-v2",JSON.stringify(save));}
 export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
- if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);return;}
+ if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;return;}
  save.clearedNodes.push(nodeId);save.unlockedNode=Math.max(save.unlockedNode,node.index+1);save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);
  save.coins+=node.index===1?18:node.index===2?26:35;
  save.materials.ore+=node.index===1?3:node.index===2?4:6;
@@ -65,7 +65,13 @@ export function craft(save:GameSave,recipe:string){
  if(!save.blueprints.includes(recipe))throw new Error("Сначала изучите чертёж в лавке мастера");
  if(save.inventory.includes(recipe))throw new Error("Предмет уже создан — его можно улучшить");
  if(save.materials.ore<item.ore||save.materials.wood<item.wood||save.materials.herbs<item.herbs)throw new Error("Недостаточно материалов");
- save.materials.ore-=item.ore;save.materials.wood-=item.wood;save.materials.herbs-=item.herbs;save.inventory.push(recipe);save.gearStars[recipe]=1;
+ save.materials.ore-=item.ore;save.materials.wood-=item.wood;save.materials.herbs-=item.herbs;save.inventory.push(recipe);save.gearStars[recipe]=save.forgeLevel;
+}
+export function upgradeForge(save:GameSave){
+ if(save.forgeLevel>=3)throw new Error("Наковальня уже улучшена до максимума");
+ const next=save.forgeLevel+1,ore=next*12,wood=next*8,coins=next*15;
+ if(save.materials.ore<ore||save.materials.wood<wood||save.coins<coins)throw new Error("Недостаточно ресурсов для улучшения наковальни");
+ save.materials.ore-=ore;save.materials.wood-=wood;save.coins-=coins;save.forgeLevel=next;
 }
 export function upgradeGear(save:GameSave,gearId:string){
  const item=GEAR.find(g=>g.id===gearId);if(!item||!save.inventory.includes(gearId))throw new Error("Сначала создайте предмет");

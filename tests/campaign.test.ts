@@ -39,3 +39,9 @@ describe("blueprint and equipment crafting",()=>{
   const s=structuredClone(DEFAULT_SAVE);s.coins=0;expect(()=>buyBlueprint(s,"tiger-claws")).toThrow("монет");
  });
 });
+
+it("forge upgrades raise the minimum crafting quality and replaying cleared levels yields materials",()=>{
+ const s=structuredClone(DEFAULT_SAVE);s.materials.ore=100;s.materials.wood=100;s.coins=100;
+ upgradeForge(s);expect(s.forgeLevel).toBe(2);s.blueprints.push("bronze-sword");craft(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);
+ const before=s.materials.ore;rewardNode(s,"forest-path",2);expect(s.materials.ore).toBeGreaterThan(before);
+});
