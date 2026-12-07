@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {act,createBattle,currentHero,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
-import {NODES} from "../src/engine/campaign";
+import {GEAR,NODES} from "../src/engine/campaign";
 
 type Result={node:string;strategy:string;phase:string;turns:number;remainingHp:number;maxHp:number;defeated:number;waves:number};
 const PARTY:HeroId[]=["warrior","mage","healer"];
@@ -13,6 +13,8 @@ function chooseEnemy(s:BattleState){
 }
 function simulate(node:string,strategy:"basic"|"tactical"):Result{
  const s=createBattle(PARTY,node,DEFAULT_CLASS_IDS);
+ const nodeIndex=NODES.find(n=>n.encounter===node)?.index??1;
+ if(strategy==="tactical"&&nodeIndex>=5){const stars=nodeIndex>=14?3:nodeIndex>=11?2:1;for(const id of PARTY){const weapon=GEAR.find(g=>g.slot==="weapon"&&g.heroineId===id)!;const unit=s.units.find(u=>u.id===id)!;unit.attack+=((weapon.attack??0)*stars);if(nodeIndex>=8){const accessory=GEAR.filter(g=>g.slot==="offhand"&&(NODES.find(n=>n.id===g.workshopNode)?.index??99)<=nodeIndex).sort((a,b)=>(b.defense??0)-(a.defense??0))[0]!;unit.defense+=(accessory.defense??0)*stars;unit.maxHp+=(accessory.health??0)*stars;unit.hp=unit.maxHp;}}s.initialHp=s.party.reduce((n,id)=>n+s.units.find(u=>u.id===id)!.maxHp,0);}
  let guard=0;
  while(s.phase!=="victory"&&s.phase!=="defeat"&&guard++<180){
   const heroId=currentHero(s);
