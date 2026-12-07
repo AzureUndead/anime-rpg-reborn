@@ -147,3 +147,54 @@
 .combat-number.heal{color:#a9e3a9}
 .combat-number.effect{color:#e8d39b}
 @keyframes number-rise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,-4px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-42px) scale(.92)}}
+
+/* Atlas map: illustrated biomes, cartographic ink and region-specific scenery. */
+.parchment-map{background:#a99d70!important;border:2px solid #6c5944!important;box-shadow:inset 0 0 0 5px #d8c99a66,inset 0 0 55px #3c493477,0 12px 30px #0006!important}
+.parchment-map:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 10% 12%,#f2dfb044,transparent 30%),radial-gradient(ellipse at 90% 92%,#242f2533,transparent 40%),url("data:image/svg+xml,%3Csvg viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");mix-blend-mode:multiply;pointer-events:none;z-index:1}
+.atlas-terrain{position:absolute;inset:0;width:100%;height:100%;opacity:.94}
+.atlas-forest{fill:#344f3c;fill-opacity:.6;stroke:#d6c18c;stroke-width:2;stroke-dasharray:4 5}
+.atlas-blight{fill:#6d4d50;fill-opacity:.65;stroke:#b88a78;stroke-width:2;stroke-dasharray:5 5}
+.atlas-river{fill:none;stroke:#7ca6a0;stroke-width:13;stroke-linecap:round;opacity:.82}
+.atlas-mountain{fill:#5b5c50;stroke:#d4c59a;stroke-width:3}
+.atlas-ruins{fill:#70614d;stroke:#e0c995;stroke-width:3}
+.atlas-tree{fill:#263d31;stroke:#a8a477;stroke-width:1.5}
+.atlas-road{fill:none;stroke:#5a493a;stroke-width:9;stroke-linecap:round;stroke-dasharray:2 11}
+.map-region-tag{position:absolute;z-index:2;color:#f0e2bd;text-shadow:0 2px 3px #1c251d;font:800 9px 'Cormorant Garamond',serif;letter-spacing:.18em;pointer-events:none}
+.tag-plains{left:5%;top:12%;color:#fff0c8}.tag-forest{left:34%;top:14%}.tag-highlands{right:4%;top:7%}.tag-ruins{right:10%;bottom:18%;color:#e8c9a7}
+.map-compass{position:absolute;z-index:3;right:13px;top:13px;width:42px;height:42px;border:1px solid #e8d5a5;border-radius:50%;display:grid;place-items:center;color:#fff0c8;background:#34352d66;text-shadow:0 1px 3px #000}
+.map-compass span{font-size:7px;position:absolute;top:2px}.map-compass b{font-size:22px}.map-compass i{font-size:7px;position:absolute;bottom:2px;font-style:normal}
+.map-scale{position:absolute;z-index:3;left:13px;bottom:9px;color:#f2e4c1;font-size:7px;letter-spacing:.15em;text-shadow:0 1px 3px #000}.map-scale span{margin-left:10px}
+.map-node{z-index:4;width:116px;min-height:67px;padding:5px 7px;border-radius:7px;background:linear-gradient(145deg,#ead8a9,#b39b6c);border:1px solid #594d3b;box-shadow:0 3px 8px #1c251d99,inset 0 1px #fff9}
+.map-node:before{content:"";position:absolute;inset:3px;border:1px solid #6e5c4388;pointer-events:none}
+.map-node b{font-size:13px}.map-node small{font-size:7px}.map-node i{font-size:9px}
+.map-node-1{left:4%;bottom:17%}.map-node-2{left:25%;top:46%}.map-node-3{left:43%;top:18%}.map-node-4{right:20%;top:8%}.map-node-5{left:53%;bottom:12%}.map-node-6{right:5%;top:48%}.map-node-7{right:3%;top:16%}
+.map-node.locked{background:linear-gradient(145deg,#aaa18a,#69645b);opacity:.83}.map-node.selected{outline:2px solid #fff0bd;outline-offset:3px}
+.region-art{position:relative;overflow:hidden;height:125px;background:linear-gradient(145deg,#596c4d,#283b35)}
+.region-art>svg.region-illustration{position:absolute;inset:0;width:100%;height:100%}
+.region-illustration .region-back{fill:#536d56}.region-illustration .region-front{fill:#334d3c}.region-illustration .region-river{fill:none;stroke:#8ab0a4;stroke-width:7;opacity:.8}.region-illustration .region-sun{fill:#e5c58b;opacity:.8}
+.region-illustration .region-trees{fill:#233d30;stroke:#b3a477;stroke-width:2}
+.region-illustration.ruins .region-back{fill:#777267}.region-illustration.ruins .region-front{fill:#46484a}.region-illustration .region-ruins{fill:none;stroke:#d0b98a;stroke-width:6}
+.region-illustration.highlands .region-back{fill:#65717a}.region-illustration.highlands .region-front{fill:#394b56}.region-illustration .region-snow{fill:#d7dfd8}
+.region-illustration.blight .region-back{fill:#76575a}.region-illustration.blight .region-front{fill:#44343e}.region-illustration .region-corruption{fill:#9d6c70;opacity:.8}
+.region-art>span{position:absolute;inset:0;display:grid;place-items:center;opacity:.28}.region-art .geo-sigil{width:80px;height:80px}
+.map-layout{align-items:stretch}
+@media(max-width:900px){.world-map{height:540px}.map-node{width:100px;min-height:62px}.map-node b{font-size:11px}.tag-highlands{right:10%;top:20%}.map-node-4{right:16%;top:10%}.map-node-7{right:2%;top:30%}}
+@media(max-width:560px){.world-map{height:590px}.map-node{width:86px;min-height:58px}.map-node b{font-size:10px}.map-region-tag{font-size:7px}.map-node-1{left:2%;bottom:13%}.map-node-2{left:20%;top:48%}.map-node-3{left:39%;top:23%}.map-node-4{right:20%;top:8%}.map-node-5{left:45%;bottom:10%}.map-node-6{right:2%;top:48%}.map-node-7{right:2%;top:20%}}
+/* Party formation and gear presentation */
+.formation-tray{margin-top:16px;padding:13px;border:1px solid #8a6e52;border-radius:12px;background:linear-gradient(145deg,#3b2e3c,#211b29);box-shadow:inset 0 1px #fff2}
+.formation-tray>small{font-size:8px;letter-spacing:.17em;color:#d9bd88}
+.formation-tray>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.formation-tray article{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #7d654f;border-radius:9px;background:#211b29}
+.formation-tray article>span{position:absolute;left:5px;top:4px;color:#e5c58e;font-size:8px}
+.formation-tray .portrait-frame{width:46px;height:54px}
+.formation-tray article div{display:grid;gap:3px;min-width:0}.formation-tray article b{font:700 13px 'Cormorant Garamond',serif}.formation-tray article small{font-size:8px;color:#c7a77b}
+.formation-tray article>i{margin-left:auto;color:#e5c58e;font-style:normal}
+.formation-tray .formation-empty{border-style:dashed;opacity:.65}
+.gear-arsenal{display:flex;align-items:center;gap:9px;padding:9px;margin:9px 0;border:1px solid #715a50;border-radius:9px;background:linear-gradient(145deg,#3b2e3c,#211b29)}
+.gear-slot-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #9a7958;border-radius:8px;background:radial-gradient(circle,#685044,#29212c);flex:none}
+.gear-slot-icon svg{width:27px;height:27px;fill:#d4b37b;stroke:#f0d7a2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gear-slot-copy{display:grid;gap:3px;min-width:0}.gear-slot-copy small{font-size:7px;letter-spacing:.15em;color:#d2ae78}.gear-slot-copy b{font:700 14px 'Cormorant Garamond',serif}.gear-slot-copy span{font-size:9px;color:#b8a7ae}
+.gear-bonuses{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.gear-bonuses span{padding:5px 7px;border:1px solid #76604d;border-radius:6px;background:#29212d;color:#e4c58e;font-size:8px}
+.hero-manage-card{align-items:flex-start}
+.manage-info{position:relative;z-index:1}
+@media(max-width:720px){.formation-tray>div{grid-template-columns:1fr}.gear-arsenal{flex-wrap:wrap}.hero-management{grid-template-columns:1fr}}
