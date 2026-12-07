@@ -263,3 +263,9 @@
 @media(max-width:1050px){.map-layout{grid-template-columns:1fr}.location-panel{min-height:0}.map-viewport{height:470px}}
 @media(max-width:720px){.map-viewport{height:420px}.world-map.map-canvas{height:680px}.map-node{width:132px;min-height:78px;height:78px}.map-node b{font-size:14px}.map-region span{font-size:10px;left:24px}.fog-of-war span{left:110px;font-size:10px}.location-panel{min-height:0}}
 @media(prefers-reduced-motion:reduce){.map-node{transition:none}}
+
+
+/* Keep the entire currently revealed route in the viewport height. */
+.world-map.map-canvas{height:540px}
+.map-landscape{height:540px}
+@media(max-width:720px){.world-map.map-canvas{height:540px}.map-viewport{height:420px}}
