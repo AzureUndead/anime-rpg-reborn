@@ -15,3 +15,8 @@ describe("all thirty subclass skills",()=>{
   }
  }
 });
+
+it("knight taunts enemies into attacking the protected ally",()=>{
+ setBattleClasses({...DEFAULT_CLASS_IDS,warrior:"knight"});const s=createBattle(["warrior","mage","healer"]);act(s,"warrior","skill","mage");expect(s.units.find(u=>u.id==="mage")!.tauntTurns).toBe(2);
+ act(s,"mage","attack","wolf");act(s,"healer","attack","wolf");expect(s.units.find(u=>u.id==="mage")!.tauntTurns).toBeLessThan(2);
+});
