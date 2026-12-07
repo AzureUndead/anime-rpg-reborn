@@ -1,5 +1,5 @@
 import type {HeroId} from "./battle";
-export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number;ore:number;wood:number;herbs:number;blueprintCost:number}
+export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number;ore:number;wood:number;herbs:number;blueprintCost:number;workshopNode:string}
 export interface GameSave {
  version:number;unlockedNode:number;forgeLevel:number;blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
  potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
@@ -23,18 +23,26 @@ export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string;
  beast:[["crusher","Сокрушительница","Пробивание тяжёлой брони","Сокрушительный удар","Мощный удар сквозь защиту"],["flurry","Шквал","Много быстрых ударов","Шквал когтей","Три удара по одной цели"],["berserker","Берсерк","Ярость при потере здоровья","Ярость крови","Сила зависит от потерянного здоровья"],["executioner","Палач","Казнь ослабленных врагов","Казнь","Добивающий удар по слабой цели"],["hunter","Охотница","Пометка и преследование","Звериная охота","Метка для усиленной следующей атаки"],["blood-fighter","Кровавая бойчиха","Вампиризм и натиск","Кровавый азарт","Лечится от нанесённого урона"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText}))
 };
 export const GEAR:Gear[]=[
- {id:"bronze-sword",name:"Клинок Аурелии",slot:"weapon",heroineId:"warrior",attack:5,ore:8,wood:3,herbs:0,blueprintCost:12},
- {id:"ether-staff",name:"Эфирный жезл Миры",slot:"weapon",heroineId:"mage",attack:8,ore:5,wood:5,herbs:2,blueprintCost:16},
- {id:"healing-staff",name:"Посох Селены",slot:"weapon",heroineId:"healer",attack:5,ore:6,wood:4,herbs:3,blueprintCost:15},
- {id:"hunter-bow",name:"Лук Лианны",slot:"weapon",heroineId:"rogue",attack:7,ore:4,wood:7,herbs:0,blueprintCost:14},
- {id:"tiger-claws",name:"Боевые когти Тигрицы",slot:"weapon",heroineId:"beast",attack:9,ore:9,wood:2,herbs:0,blueprintCost:18},
- {id:"oak-buckler",name:"Дубовый щит",slot:"offhand",health:18,defense:2,ore:4,wood:5,herbs:0,blueprintCost:10},
- {id:"iron-charm",name:"Железный оберег",slot:"offhand",health:12,defense:4,ore:7,wood:1,herbs:1,blueprintCost:14},
- {id:"herbal-talisman",name:"Травяной талисман",slot:"offhand",health:22,defense:1,ore:2,wood:1,herbs:6,blueprintCost:13},
- {id:"rune-pendant",name:"Рунный кулон",slot:"offhand",health:10,defense:6,ore:8,wood:0,herbs:2,blueprintCost:20},
- {id:"hunter-cloak",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17}
+ {id:"bronze-sword",workshopNode:"forest-path",name:"Клинок Аурелии",slot:"weapon",heroineId:"warrior",attack:5,ore:8,wood:3,herbs:0,blueprintCost:12},
+ {id:"ether-staff",workshopNode:"mossy-bridge",name:"Эфирный жезл Миры",slot:"weapon",heroineId:"mage",attack:8,ore:5,wood:5,herbs:2,blueprintCost:16},
+ {id:"healing-staff",workshopNode:"mossy-bridge",name:"Посох Селены",slot:"weapon",heroineId:"healer",attack:5,ore:6,wood:4,herbs:3,blueprintCost:15},
+ {id:"hunter-bow",workshopNode:"old-mill",name:"Лук Лианны",slot:"weapon",heroineId:"rogue",attack:7,ore:4,wood:7,herbs:0,blueprintCost:14},
+ {id:"tiger-claws",workshopNode:"watchtower",name:"Боевые когти Тигрицы",slot:"weapon",heroineId:"beast",attack:9,ore:9,wood:2,herbs:0,blueprintCost:18},
+ {id:"oak-buckler",workshopNode:"forest-path",name:"Дубовый щит",slot:"offhand",health:18,defense:2,ore:4,wood:5,herbs:0,blueprintCost:10},
+ {id:"iron-charm",workshopNode:"mossy-bridge",name:"Железный оберег",slot:"offhand",health:12,defense:4,ore:7,wood:1,herbs:1,blueprintCost:14},
+ {id:"herbal-talisman",workshopNode:"old-mill",name:"Травяной талисман",slot:"offhand",health:22,defense:1,ore:2,wood:1,herbs:6,blueprintCost:13},
+ {id:"rune-pendant",workshopNode:"watchtower",name:"Рунный кулон",slot:"offhand",health:10,defense:6,ore:8,wood:0,herbs:2,blueprintCost:20},
+ {id:"hunter-cloak",workshopNode:"infected-grove",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17}
 ];
-export const BLUEPRINT_SHOP=GEAR.map(g=>({id:g.id,name:g.name,cost:g.blueprintCost}));
+export const WORKSHOPS=[
+ {nodeId:"forest-path",name:"Кузница Старого тракта",description:"Простые клинки и надёжные щиты для начинающих искателей приключений."},
+ {nodeId:"mossy-bridge",name:"Мастерская у Мшистого моста",description:"Эфирные инструменты и снаряжение поддержки."},
+ {nodeId:"old-mill",name:"Ремесленная лавка Старой мельницы",description:"Снаряжение следопытов и травников."},
+ {nodeId:"watchtower",name:"Оружейная Северной заставы",description:"Тяжёлые обереги и оружие для опасных походов."},
+ {nodeId:"infected-grove",name:"Тайная мастерская чащи",description:"Редкие защитные изделия, созданные из материалов заражённого леса."}
+] as const;
+export function workshopForNode(nodeId:string){return WORKSHOPS.find(w=>w.nodeId===nodeId);}
+export function blueprintsAtWorkshop(nodeId:string,save:GameSave){return GEAR.filter(g=>g.workshopNode===nodeId&&!save.blueprints.includes(g.id));}
 export function loadSave():GameSave{
  try{
   const raw=localStorage.getItem("esterion-save-v2")??localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);
@@ -53,9 +61,9 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
  save.potions+=1;
 }
-export function buyBlueprint(save:GameSave,blueprintId:string){
+export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:string){
  const item=GEAR.find(g=>g.id===blueprintId);if(!item)throw new Error("Чертёж не найден");
- if(save.blueprints.includes(blueprintId))throw new Error("Чертёж уже изучен");
+ if(save.blueprints.includes(blueprintId))throw new Error("Чертёж уже изучен");\n if(workshopNodeId&&item.workshopNode!==workshopNodeId)throw new Error("Этот чертёж продаётся в другой мастерской");
  if(save.coins<item.blueprintCost)throw new Error("Недостаточно монет для чертежа");
  save.coins-=item.blueprintCost;save.blueprints.push(blueprintId);
 }
