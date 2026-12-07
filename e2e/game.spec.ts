@@ -63,7 +63,7 @@ test("subclass selection persists between screens",async({page})=>{
  await expect(selector).toHaveValue("duelist");
  await page.reload();
  await page.getByRole("button",{name:"Героини"}).click();
- await expect(page.locator("[data-subclass='warrior']")).toHaveValue("samurai");
+ await expect(page.locator("[data-subclass='warrior']")).toHaveValue("duelist");
 });
 
 test("a selected target resolves the heroine action immediately",async({page})=>{
@@ -84,7 +84,7 @@ test("heroine atlas shows six subclass portraits and equips the chosen portrait 
  const card=page.locator(".hero-manage-card").filter({hasText:"Аурелия"});
  await expect(card.locator(".subclass-portrait")).toHaveCount(6);
  await card.locator("[data-subclass-card='warrior:duelist']").click();
- await expect(card.locator("[data-subclass='warrior']")).toHaveValue("samurai");
+ await expect(card.locator("[data-subclass='warrior']")).toHaveValue("duelist");
  await expect(card.locator(".subclass-portrait.selected")).toContainText("Дуэлянт");
  await page.locator("#prepare").count();
  await page.getByRole("button",{name:"Карта"}).click();
