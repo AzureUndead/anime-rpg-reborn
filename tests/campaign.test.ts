@@ -62,3 +62,12 @@ describe("alchemy progression",()=>{
   s.alchemyIngredients={vials:0,water:0,berries:0,roots:0};expect(()=>brewPotion(s,"healing-draught")).toThrow("Недостаточно");expect(s.potionStock.healing).toBe(2);
  });
 });
+
+it("replaying a cleared encounter grants a small repeatable alchemy ingredient drop",()=>{
+ const s=structuredClone(DEFAULT_SAVE);rewardNode(s,"forest-path",2);
+ const before={...s.alchemyIngredients};rewardNode(s,"forest-path",2);
+ expect(s.alchemyIngredients.vials).toBe(before.vials+1);
+ expect(s.alchemyIngredients.water).toBe(before.water+1);
+ expect(s.alchemyIngredients.berries).toBe(before.berries);
+ expect(s.alchemyIngredients.roots).toBe(before.roots);
+});

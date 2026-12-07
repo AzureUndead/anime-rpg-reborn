@@ -54,7 +54,7 @@ export function loadSave():GameSave{
 export function saveGame(save:GameSave){save.version=3;save.potions=save.potionStock.healing;localStorage.setItem("esterion-save-v2",JSON.stringify(save));}
 export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
- if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;return;}
+ if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;save.alchemyIngredients.vials+=1;save.alchemyIngredients.water+=1;save.alchemyIngredients.berries+=node.index>=3?1:0;save.alchemyIngredients.roots+=node.index>=5?1:0;return;}
  save.clearedNodes.push(nodeId);save.unlockedNode=Math.max(save.unlockedNode,node.index+1);save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);
  save.coins+=node.index===1?18:node.index===2?26:35;
  save.materials.ore+=node.index===1?3:node.index===2?4:6;

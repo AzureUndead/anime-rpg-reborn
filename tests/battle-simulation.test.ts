@@ -48,5 +48,12 @@ describe("terminal battle balance simulator",()=>{
   console.info("\\nBATTLE BALANCE REPORT\\n"+JSON.stringify(results,null,2));
   expect(results).toHaveLength(NODES.length*2);
   expect(results.every(r=>r.turns>0&&r.defeated>0)).toBe(true);
+  const tactical=results.filter(r=>r.strategy==="tactical");
+  const basic=results.filter(r=>r.strategy==="basic");
+  expect(tactical.every(r=>r.phase==="victory")).toBe(true);
+  expect(basic.filter(r=>r.phase==="defeat").map(r=>r.node)).toEqual(["infected-grove","ether-well","boundary-gate"]);
+  for(let i=0;i<NODES.length;i++){
+   expect(tactical[i]!.remainingHp).toBeGreaterThan(basic[i]!.remainingHp);
+  }
  });
 });
