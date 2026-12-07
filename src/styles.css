@@ -139,3 +139,11 @@
 .map-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid #604b49;border-radius:20px;padding:6px 10px;background:#231e2b;color:#d0c0ad;font-size:9px}
 @media(min-width:1050px){.workshop-layout{grid-template-columns:minmax(210px,280px) minmax(0,1fr) 260px}.alchemy-showcase,.forge-showcase{grid-column:1;grid-row:1}.materials-panel{grid-column:2;grid-row:1}.inventory-panel{grid-column:3;grid-row:1}}
 @media(max-width:1049px){.alchemy-showcase,.forge-showcase{min-height:185px}.craft-illustration{height:105px;width:135px}}
+
+/* Floating combat numbers: immediate readable feedback for damage and healing. */
+.battle-unit{overflow:visible}
+.combat-number{position:absolute;left:50%;top:12%;z-index:8;pointer-events:none;font:800 22px 'Cormorant Garamond',serif;text-shadow:0 2px 4px #100d17,0 0 14px currentColor;animation:number-rise .72s cubic-bezier(.16,.72,.28,1) both}
+.combat-number.damage{color:#ffb18e}
+.combat-number.heal{color:#a9e3a9}
+.combat-number.effect{color:#e8d39b}
+@keyframes number-rise{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,-4px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-42px) scale(.92)}}
