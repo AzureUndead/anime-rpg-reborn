@@ -65,6 +65,13 @@ export const WORKSHOPS=[
  {nodeId:"crown-of-thorns",name:"Алтарь терновника",description:"Защитные реликвии, выкованные из корней скверны."},
  {nodeId:"rift-heart",name:"Кузня Предела",description:"Последние реликвии первого акта."}
 ] as const;
+export function gearReadiness(save:GameSave,party:HeroId[],nodeIndex:number){
+ const missingWeapons=party.filter(id=>{const gearId=save.gear[id].weapon;return !gearId||!save.inventory.includes(gearId)||GEAR.find(g=>g.id===gearId)?.slot!=="weapon";});
+ const missingAccessories=party.filter(id=>{const gearId=save.gear[id].offhand;return !gearId||!save.inventory.includes(gearId)||GEAR.find(g=>g.id===gearId)?.slot!=="offhand";});
+ const requiredStars=nodeIndex>=14?3:nodeIndex>=11?2:1;
+ const underUpgraded=party.filter(id=>{const w=save.gear[id].weapon,g=save.gear[id].offhand;return nodeIndex>=11&&((w?save.gearStars[w]??1:0)<requiredStars||(g?save.gearStars[g]??1:0)<requiredStars);});
+ return {missingWeapons,missingAccessories,underUpgraded,requiredStars,ready:(nodeIndex<5||missingWeapons.length===0)&&(nodeIndex<8||missingAccessories.length===0)&&(nodeIndex<11||underUpgraded.length===0)};
+}
 export function workshopForNode(nodeId:string){return WORKSHOPS.find(w=>w.nodeId===nodeId);}
 export function blueprintsAtWorkshop(nodeId:string,save:GameSave){return GEAR.filter(g=>g.workshopNode===nodeId&&!save.blueprints.includes(g.id));}
 export function loadSave():GameSave{
