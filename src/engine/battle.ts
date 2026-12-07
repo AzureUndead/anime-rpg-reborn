@@ -178,8 +178,8 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
 }
 export function usePotion(s:BattleState,heroId:HeroId,kind:PotionKind){
  if(s.phase!=="heroes"||currentHero(s)!==heroId)throw new Error("Зелье можно использовать только в ход героини");
- if((s.potionInventory?.[kind]??0)<=0)throw new Error("Этого зелья нет в запасе");
  if(s.potionsUsed.includes(heroId))throw new Error("Эта героиня уже использовала зелье в этом раунде");
+ if((s.potionInventory?.[kind]??0)<=0)throw new Error("Этого зелья нет в запасе");
  const hero=get(s,heroId);
  if(kind==="healing"){const healed=Math.min(45,hero.maxHp-hero.hp);if(healed===0)throw new Error("Здоровье уже полное");hero.hp+=healed;note(s,`${hero.name} выпивает отвар живицы: +${healed} HP.`);}
  else if(kind==="rage"){const before=s.rage;s.rage=Math.min(100,s.rage+35);note(s,`Эфирный тоник: шкала ярости увеличена на ${s.rage-before}.`);}
