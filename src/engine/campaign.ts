@@ -63,7 +63,8 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
 }
 export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:string){
  const item=GEAR.find(g=>g.id===blueprintId);if(!item)throw new Error("Чертёж не найден");
- if(save.blueprints.includes(blueprintId))throw new Error("Чертёж уже изучен");\n if(workshopNodeId&&item.workshopNode!==workshopNodeId)throw new Error("Этот чертёж продаётся в другой мастерской");
+ if(save.blueprints.includes(blueprintId))throw new Error("Чертёж уже изучен");
+ if(workshopNodeId&&item.workshopNode!==workshopNodeId)throw new Error("Этот чертёж продаётся в другой мастерской");
  if(save.coins<item.blueprintCost)throw new Error("Недостаточно монет для чертежа");
  save.coins-=item.blueprintCost;save.blueprints.push(blueprintId);
 }

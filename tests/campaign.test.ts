@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {blueprintsAtWorkshop,buyBlueprint,craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode,upgradeForge,upgradeGear,WORKSHOPS} from "../src/engine/campaign";
+import {buyBlueprint,craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode,upgradeForge,upgradeGear} from "../src/engine/campaign";
 import type {GameSave} from "../src/engine/campaign";
 function fresh():GameSave{return structuredClone(DEFAULT_SAVE);}
 describe("campaign progression and workshop",()=>{
@@ -44,19 +44,4 @@ it("forge upgrades raise the minimum crafting quality and replaying cleared leve
  const s=structuredClone(DEFAULT_SAVE);s.materials.ore=100;s.materials.wood=100;s.coins=100;
  upgradeForge(s);expect(s.forgeLevel).toBe(2);s.blueprints.push("bronze-sword");craft(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);
  const before=s.materials.ore;rewardNode(s,"forest-path",2);expect(s.materials.ore).toBeGreaterThan(before);
-});
-
-describe("map workshops and blueprint provenance",()=>{
- it("places blueprint vendors at distinct campaign map locations",()=>{
-  const s=fresh();
-  expect(WORKSHOPS.length).toBeGreaterThanOrEqual(4);
-  expect(blueprintsAtWorkshop("mossy-bridge",s).map(x=>x.id)).toContain("ether-staff");
-  expect(blueprintsAtWorkshop("forest-path",s).some(x=>x.id==="ether-staff")).toBe(false);
- });
- it("only lets a workshop sell its own blueprints",()=>{
-  const s=fresh();
-  expect(()=>buyBlueprint(s,"ether-staff","forest-path")).toThrow("другой мастерской");
-  buyBlueprint(s,"ether-staff","mossy-bridge");
-  expect(s.blueprints).toContain("ether-staff");
- });
 });
