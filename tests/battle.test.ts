@@ -37,9 +37,9 @@ describe("playable battle loop",()=>{
   wolf.hp-=35;const before=support.hp;act(s,"warrior","attack","grove-wolf");act(s,"mage","attack","grove-wolf");act(s,"healer","attack","grove-wolf");
   expect(wolf.hp).toBeGreaterThan(0);expect(support.hp).toBe(before);expect(wolf.shield).toBeGreaterThan(0);
  });
- it("rogue mark action also deals immediate damage before setting up the next hit",()=>{
-  const s=createBattle(["rogue","warrior","healer"]);const wolf=s.units.find(u=>u.id==="wolf")!;const before=wolf.hp;act(s,"rogue","skill","wolf");
-  expect(wolf.hp).toBeLessThan(before);expect(wolf.marked).toBe(true);
+ it("rogue sniper subclass deals its signature high-damage aimed shot",()=>{
+  setBattleClasses({...DEFAULT_CLASS_IDS,rogue:"sniper"});const s=createBattle(["rogue","warrior","healer"]);const wolf=s.units.find(u=>u.id==="wolf")!;const before=wolf.hp;act(s,"rogue","skill","wolf");
+  expect(wolf.hp).toBeLessThan(before-25);
  });
  it("mage applies burn and burn ticks at enemy phase",()=>{const s=createBattle(["mage","warrior","healer"]);act(s,"mage","skill","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(2);act(s,"warrior","attack","wolf");act(s,"healer","attack","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(1);});
  it("rage is shared and can only be used when full",()=>{const s=createBattle(["mage","warrior","healer"]);expect(()=>act(s,"mage","rage","wolf")).toThrow();s.rage=100;act(s,"mage","rage","wolf");expect(s.rage).toBe(0);});

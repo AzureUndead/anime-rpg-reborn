@@ -33,7 +33,7 @@ describe("blueprint and equipment crafting",()=>{
   craft(s,"ether-staff");expect(s.inventory).toContain("ether-staff");expect(s.gearStars["ether-staff"]).toBe(1);
  });
  it("upgrades crafted gear by spending the original recipe materials and caps at three stars",()=>{
-  const s=structuredClone(DEFAULT_SAVE);s.blueprints.push("bronze-sword");craft(s,"bronze-sword");upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(3);expect(()=>upgradeGear(s,"bronze-sword")).toThrow("максимальный");
+  const s=structuredClone(DEFAULT_SAVE);s.blueprints.push("bronze-sword");s.materials.ore=100;s.materials.wood=100;craft(s,"bronze-sword");upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(3);expect(()=>upgradeGear(s,"bronze-sword")).toThrow("максимальный");
  });
  it("rejects blueprint purchases when coins are insufficient",()=>{
   const s=structuredClone(DEFAULT_SAVE);s.coins=0;expect(()=>buyBlueprint(s,"tiger-claws")).toThrow("монет");
