@@ -2,6 +2,30 @@ import {describe,expect,it} from "vitest";
 import {act,battleStars,createBattle,currentHero,usePotion,DEFAULT_CLASS_IDS} from "../src/engine/battle";
 describe("playable battle loop",()=>{
  it("requires exactly three distinct heroines",()=>{expect(()=>createBattle(["warrior","mage"])).toThrow();expect(()=>createBattle(["warrior","mage","mage"])).toThrow();});
+
+ it("stores a complete subclass loadout in every new battle",()=>{
+  const selected=createBattle(["warrior","mage","healer"],"forest-path",{mage:"cryomancer"});
+  const defaults=createBattle(["warrior","mage","healer"]);
+  expect(selected.classes).toEqual({...DEFAULT_CLASS_IDS,mage:"cryomancer"});
+  expect(defaults.classes).toEqual(DEFAULT_CLASS_IDS);
+ });
+ it("interrupting a charged caster cancels its pending shot",()=>{
+  const s=createBattle(["warrior","mage","healer"],"infected-grove",{mage:"cryomancer"});
+  const caster=s.units.find(u=>u.id==="grove-rootling")!;
+  const target=s.units.find(u=>u.id==="mage")!;
+  act(s,"warrior","attack","grove-wolf");
+  act(s,"mage","attack","grove-wolf");
+  act(s,"healer","attack","grove-wolf");
+  expect(caster.chargeTurns).toBe(1);
+  const hp=target.hp;
+  s.activeIndex=s.party.indexOf("mage");
+  s.acted=["warrior"];
+  act(s,"mage","skill","grove-rootling");
+  act(s,"healer","attack","grove-wolf");
+  expect(caster.chargeTurns).toBe(0);
+  expect(target.hp).toBe(hp);
+ });
+
  it("advances through three hero actions before enemy phase and starts next round",()=>{const s=createBattle(["warrior","mage","healer"]);expect(currentHero(s)).toBe("warrior");act(s,"warrior","attack","wolf");expect(currentHero(s)).toBe("mage");act(s,"mage","attack","wolf");expect(currentHero(s)).toBe("healer");act(s,"healer","attack","wolf");expect(s.turn).toBe(2);expect(s.phase).toBe("heroes");expect(s.acted).toHaveLength(0);});
 
  it("lets the player choose any unacted heroine and shows that heroine as active",()=>{
