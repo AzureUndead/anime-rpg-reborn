@@ -10,7 +10,7 @@ describe("all thirty subclass skills",()=>{
     const target=cls.id==="knight"||cls.id==="guardian"||cls.id==="commander"||cls.id==="spatial-mage"||cls.id==="priestess"||cls.id==="purifier"||cls.id==="spirit-medium"||cls.id==="bard"?"warrior":"wolf";
     act(s,hero,"skill",target);
     const changed=s.units.find(u=>u.id===target)!;
-     const baseline=createBattle(party);
+    const baseline=createBattle(party);
      const untouched=baseline.units.find(u=>u.id===target)!;
      expect(JSON.stringify(changed)).not.toBe(JSON.stringify(untouched));
    });
