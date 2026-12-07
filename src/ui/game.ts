@@ -1,5 +1,5 @@
 import {act,battleStars,createBattle,currentHero,enemyIntent,encounterPreview,HEROES,setBattleClasses,usePotion,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
-import {ALCHEMY_RECIPES,blueprintsAtWorkshop,brewPotion,buyBlueprint,craft,GEAR,loadSave,NODES,saveGame,SUBCLASSES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear,workshopForNode} from "../engine/campaign";
+import {ALCHEMY_RECIPES,brewPotion,buyBlueprint,craft,GEAR,loadSave,NODES,saveGame,SUBCLASSES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear,workshopForNode} from "../engine/campaign";
 type Screen="map"|"roster"|"workshop"|"alchemy"|"shop"|"battle";
 const $=(q:string,s:ParentNode)=>s.querySelector<HTMLElement>(q)!;
 const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
