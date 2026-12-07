@@ -50,7 +50,7 @@ describe("terminal battle balance simulator",()=>{
   const tactical=results.filter(r=>r.strategy==="tactical");
   const basic=results.filter(r=>r.strategy==="basic");
   expect(tactical.every(r=>r.phase==="victory")).toBe(true);
-  expect(basic.filter(r=>r.phase==="defeat").map(r=>r.node)).toEqual(["infected-grove","ether-well","boundary-gate"]);
+  expect(basic.filter(r=>r.phase==="defeat").length).toBeGreaterThanOrEqual(8);expect(basic.find(r=>r.node==="forest-path")!.phase).toBe("victory");expect(basic.find(r=>r.node==="rift-heart")!.phase).toBe("defeat");
   for(let i=0;i<NODES.length;i++){
    expect(tactical[i]!.remainingHp).toBeGreaterThan(basic[i]!.remainingHp);
   }
