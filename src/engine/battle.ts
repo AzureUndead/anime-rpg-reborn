@@ -23,22 +23,22 @@ export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:stri
 ];
 export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
  "forest-path":{waves:[[
-  {id:"wolf",name:"Порченый волк",hp:108,attack:21,defense:5,role:"bruiser"},
-  {id:"shaman",name:"Лесной шаман",hp:92,attack:13,defense:3,role:"support"},
-  {id:"rootling",name:"Корневой паразит",hp:76,attack:14,defense:2,role:"caster"}
+  {id:"wolf",name:"Порченый волк",hp:108,attack:24,defense:5,role:"bruiser"},
+  {id:"shaman",name:"Лесной шаман",hp:92,attack:16,defense:3,role:"support"},
+  {id:"rootling",name:"Корневой паразит",hp:76,attack:17,defense:2,role:"caster"}
  ]]},
  "mossy-bridge":{waves:[
-  [{id:"wolf",name:"Порченый волк",hp:105,attack:17,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:11,defense:2,role:"caster"}],
+  [{id:"wolf",name:"Порченый волк",hp:105,attack:20,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:14,defense:2,role:"caster"}],
   [{id:"shaman",name:"Старший шаман",hp:132,attack:16,defense:5,role:"support"},{id:"wolf2",name:"Вожак стаи",hp:128,attack:21,defense:6,role:"bruiser"}]
  ]},
  "old-mill":{waves:[
-  [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"}],
+  [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:21,defense:5,role:"bruiser"}],
   [{id:"shaman",name:"Лесной шаман",hp:100,attack:15,defense:4,role:"support"},{id:"rootling2",name:"Гнилой росток",hp:86,attack:13,defense:3,role:"caster"}],
-  [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:25,defense:8,role:"bruiser"}]
+  [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:29,defense:8,role:"bruiser"}]
  ]},
- "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:23,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:28,defense:11,role:"bruiser"}]]},
- "infected-grove":{waves:[[{id:"grove-wolf",name:"Вожак чащи",hp:150,attack:21,defense:6,role:"bruiser"},{id:"grove-rootling",name:"Корневой стрелок",hp:92,attack:18,defense:4,role:"caster"},{id:"grove-shaman",name:"Шаман-целитель",hp:108,attack:13,defense:4,role:"support"}],[{id:"grove-alpha",name:"Матёрый заражённый",hp:265,attack:27,defense:8,role:"bruiser"},{id:"grove-acolyte",name:"Плетельщик корней",hp:125,attack:19,defense:5,role:"caster"}]]},
- "ether-well":{waves:[[{id:"well-caster-a",name:"Эфирный заклинатель",hp:118,attack:20,defense:4,role:"caster"},{id:"well-caster-b",name:"Ученик колодца",hp:96,attack:17,defense:3,role:"caster"},{id:"well-guard",name:"Рунный хранитель",hp:155,attack:17,defense:10,role:"support"}],[{id:"well-sentinel",name:"Страж источника",hp:310,attack:29,defense:12,role:"bruiser"},{id:"well-priest",name:"Жрец эфира",hp:145,attack:18,defense:5,role:"support"}]]},
+ "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:27,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:32,defense:11,role:"bruiser"}]]},
+ "infected-grove":{waves:[[{id:"grove-wolf",name:"Вожак чащи",hp:150,attack:25,defense:6,role:"bruiser"},{id:"grove-rootling",name:"Корневой стрелок",hp:92,attack:22,defense:4,role:"caster"},{id:"grove-shaman",name:"Шаман-целитель",hp:108,attack:13,defense:4,role:"support"}],[{id:"grove-alpha",name:"Матёрый заражённый",hp:265,attack:31,defense:8,role:"bruiser"},{id:"grove-acolyte",name:"Плетельщик корней",hp:125,attack:19,defense:5,role:"caster"}]]},
+ "ether-well":{waves:[[{id:"well-caster-a",name:"Эфирный заклинатель",hp:118,attack:24,defense:4,role:"caster"},{id:"well-caster-b",name:"Ученик колодца",hp:96,attack:21,defense:3,role:"caster"},{id:"well-guard",name:"Рунный хранитель",hp:155,attack:17,defense:10,role:"support"}],[{id:"well-sentinel",name:"Страж источника",hp:310,attack:33,defense:12,role:"bruiser"},{id:"well-priest",name:"Жрец эфира",hp:145,attack:18,defense:5,role:"support"}]]},
  "boundary-gate":{waves:[[{id:"gate-acolyte-a",name:"Послушник Предела",hp:125,attack:17,defense:5,role:"support"},{id:"gate-acolyte-b",name:"Проклинатель Предела",hp:105,attack:21,defense:4,role:"caster"},{id:"gate-warden",name:"Страж заставы",hp:205,attack:24,defense:10,role:"bruiser"}],[{id:"boundary-keeper",name:"Хранитель Предела",hp:430,attack:31,defense:13,role:"bruiser"},{id:"boundary-oracle",name:"Оракул Предела",hp:165,attack:22,defense:6,role:"caster"}]]}
 };
 export function hasEncounter(encounterId:string){return Object.prototype.hasOwnProperty.call(ENCOUNTERS,encounterId);}
@@ -81,7 +81,7 @@ function enemyPhase(s:BattleState){
   const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??(enemy.role==="caster"?heroes.find(h=>h.id==="healer"||h.id==="mage")??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b):heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b));
   if(enemy.role==="support"){
    const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
+   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}\n   const protectedAlly=alive(s,"enemies").filter(e=>e.id!==enemy.id).sort((a,b)=>b.attack-a.attack)[0];\n   if(protectedAlly){protectedAlly.shield+=14;note(s,enemy.name+" укрывает "+protectedAlly.name+" эфирным барьером: щит 14.");continue;}
   }
   let raw=enemy.attack;
   if(enemy.role==="caster"){
