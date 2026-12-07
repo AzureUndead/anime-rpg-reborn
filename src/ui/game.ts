@@ -35,7 +35,7 @@ export function startGame(root:HTMLElement){
   const unlocked=node.index<=save.unlockedNode;
   const [frontierX]=mapPoints[Math.max(0,revealedThrough-1)]!;
   const fogLeft= Math.min(2390,frontierX+105);
-  const route=mapPoints.slice(0,revealedThrough).map(([x,y],i)=>`${i===0?"M":"L"} ${x} ${y+42}`).join(" ");
+  const route=mapPoints.slice(0,revealedThrough).map(([x,y],i)=>`${i===0?"M":"L"} ${x} ${y}`).join(" ");
   frame(`<section class="map-heading"><div><small>ПУТЕШЕСТВИЕ · АКТ I</small><h1>Путь через Эстерион</h1><p>Продвигайтесь по тракту. Неизведанные земли скрыты туманом войны.</p></div><div class="chapter-seal"><span>ГЛАВА</span><b>I</b><small>Начало пути</small></div></section>
   <section class="map-layout"><div class="map-explorer">
    <div class="map-viewport" id="map-viewport" aria-label="Прокручиваемая карта Эстериона">
