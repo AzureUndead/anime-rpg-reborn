@@ -52,7 +52,7 @@ export function createBattle(party:HeroId[],encounterId="forest-path",classes:Pa
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
  const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,tauntTurns:0,role:"bruiser" as const};});
- return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionInventory:{healing:2,rage:0,team:0},potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
+ return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],classes:{...DEFAULT_CLASS_IDS,...classes},activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionInventory:{healing:2,rage:0,team:0},potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
 function hit(s:BattleState,source:Unit,target:Unit,raw:number){
  const bonus=target.marked?Math.round(raw*.35):0;const guarded=target.guardTurns>0;
@@ -77,16 +77,16 @@ function enemyPhase(s:BattleState){
  if(allEnemies(s).length===0){nextWave(s);return;}
  for(const enemy of alive(s,"enemies")){
   const heroes=alive(s,"heroes");if(!heroes.length)break;
-  if(enemy.stunned){enemy.stunned=false;note(s,enemy.name+" пропускает ход: оглушён.");continue;}
+  if(enemy.stunned){enemy.stunned=false;if(enemy.chargeTurns>0){enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" теряет накопленный заряд: подготовленная атака прервана.");}else note(s,enemy.name+" пропускает ход: оглушён.");continue;}
   const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??(enemy.role==="caster"?heroes.find(h=>h.id==="healer"||h.id==="mage")??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b):heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b));
   if(enemy.role==="support"){
    const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-   if(wounded){const heal=Math.min(24,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=8;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
+   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
   }
   let raw=enemy.attack;
   if(enemy.role==="caster"){
    if(enemy.chargeTurns===0){enemy.chargeTurns=1;enemy.chargeTargetId=target.id;note(s,enemy.name+" начинает заряжать пронзающий выстрел по "+target.name+"!");continue;}
-   raw=Math.floor(raw*1.8);enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" выпускает заряженный выстрел!");
+   raw=Math.floor(raw*2);enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" выпускает заряженный выстрел!");
   }
   const amount=Math.max(1,Math.floor(raw-target.defense-(target.guardTurns>0?Math.ceil(raw*.55):0)));
   const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;const dealt=amount-absorbed;
