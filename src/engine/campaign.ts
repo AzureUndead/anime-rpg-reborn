@@ -40,14 +40,30 @@ export const GEAR:Gear[]=[
  {id:"iron-charm",workshopNode:"mossy-bridge",name:"Железный оберег",slot:"offhand",health:12,defense:4,ore:7,wood:1,herbs:1,blueprintCost:14},
  {id:"herbal-talisman",workshopNode:"old-mill",name:"Травяной талисман",slot:"offhand",health:22,defense:1,ore:2,wood:1,herbs:6,blueprintCost:13},
  {id:"rune-pendant",workshopNode:"watchtower",name:"Рунный кулон",slot:"offhand",health:10,defense:6,ore:8,wood:0,herbs:2,blueprintCost:20},
- {id:"hunter-cloak",workshopNode:"infected-grove",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17}
+ {id:"hunter-cloak",workshopNode:"infected-grove",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17},
+ {id:"ashguard-brooch",workshopNode:"ashen-road",name:"Брошь пепельного заслона",slot:"offhand",health:24,defense:5,ore:9,wood:4,herbs:2,blueprintCost:28},
+ {id:"aqueduct-ward",workshopNode:"broken-aqueduct",name:"Оберег водяного узла",slot:"offhand",health:28,defense:6,ore:10,wood:5,herbs:4,blueprintCost:34},
+ {id:"sanctum-seal",workshopNode:"sunken-sanctum",name:"Печать глубин",slot:"offhand",health:32,defense:7,ore:12,wood:4,herbs:6,blueprintCost:40},
+ {id:"glass-mantle",workshopNode:"glass-desert",name:"Мантия стеклянных песков",slot:"offhand",health:35,defense:8,ore:14,wood:7,herbs:4,blueprintCost:46},
+ {id:"astral-aegis",workshopNode:"shattered-observatory",name:"Астральная эгида",slot:"offhand",health:42,defense:9,ore:16,wood:8,herbs:7,blueprintCost:54},
+ {id:"ember-heart",workshopNode:"ember-forge",name:"Сердце горна",slot:"offhand",health:48,defense:10,ore:20,wood:10,herbs:6,blueprintCost:62},
+ {id:"thorn-circlet",workshopNode:"crown-of-thorns",name:"Венец корней",slot:"offhand",health:54,defense:11,ore:22,wood:12,herbs:10,blueprintCost:70},
+ {id:"riftward-seal",workshopNode:"rift-heart",name:"Печать Предела",slot:"offhand",health:65,defense:13,ore:26,wood:14,herbs:12,blueprintCost:85}
 ];
 export const WORKSHOPS=[
  {nodeId:"forest-path",name:"Кузница Старого тракта",description:"Простые клинки и надёжные щиты для начинающих искателей приключений."},
  {nodeId:"mossy-bridge",name:"Мастерская у Мшистого моста",description:"Эфирные инструменты и снаряжение поддержки."},
  {nodeId:"old-mill",name:"Ремесленная лавка Старой мельницы",description:"Снаряжение следопытов и травников."},
  {nodeId:"watchtower",name:"Оружейная Северной заставы",description:"Тяжёлые обереги и оружие для опасных походов."},
- {nodeId:"infected-grove",name:"Тайная мастерская чащи",description:"Редкие защитные изделия, созданные из материалов заражённого леса."}
+ {nodeId:"infected-grove",name:"Тайная мастерская чащи",description:"Редкие защитные изделия, созданные из материалов заражённого леса."},
+ {nodeId:"ashen-road",name:"Пепельная кузня",description:"Обработайте пепельную сталь для защиты от тяжёлых ударов."},
+ {nodeId:"broken-aqueduct",name:"Мастерская шлюза",description:"Защитные обереги из металла и водяных кристаллов."},
+ {nodeId:"sunken-sanctum",name:"Реликварий глубин",description:"Печати, удерживающие эфирную энергию."},
+ {nodeId:"glass-desert",name:"Лавка стекольщиков",description:"Плотные мантии и защитные пластины пустыни."},
+ {nodeId:"shattered-observatory",name:"Астральная мастерская",description:"Эгида из осколков небесного механизма."},
+ {nodeId:"ember-forge",name:"Великая кузня",description:"Снаряжение для битв с тяжёлыми противниками."},
+ {nodeId:"crown-of-thorns",name:"Алтарь терновника",description:"Защитные реликвии, выкованные из корней скверны."},
+ {nodeId:"rift-heart",name:"Кузня Предела",description:"Последние реликвии первого акта."}
 ] as const;
 export function workshopForNode(nodeId:string){return WORKSHOPS.find(w=>w.nodeId===nodeId);}
 export function blueprintsAtWorkshop(nodeId:string,save:GameSave){return GEAR.filter(g=>g.workshopNode===nodeId&&!save.blueprints.includes(g.id));}
@@ -64,9 +80,9 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
  if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;save.alchemyIngredients.vials+=1;save.alchemyIngredients.water+=1;save.alchemyIngredients.berries+=node.index>=3?1:0;save.alchemyIngredients.roots+=node.index>=5?1:0;return;}
  save.clearedNodes.push(nodeId);save.unlockedNode=Math.max(save.unlockedNode,node.index+1);save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);
- save.coins+=node.index===1?18:node.index===2?26:35;
- save.materials.ore+=node.index===1?3:node.index===2?4:6;
- save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
+ save.coins+=node.index===1?18:node.index===2?26:20+node.index*8;
+ save.materials.ore+=node.index===1?3:node.index===2?4:Math.max(6,2+node.index*2);
+ save.materials.wood+=node.index===1?2:Math.max(1,Math.floor(node.index/2));save.materials.herbs+=node.index===2?3:Math.max(1,Math.floor(node.index/3));
  save.potionStock.healing+=1;save.potions=save.potionStock.healing;save.alchemyIngredients.vials+=2;save.alchemyIngredients.water+=2;save.alchemyIngredients.berries+=node.index>=3?2:1;save.alchemyIngredients.roots+=node.index>=4?2:1;if(node.index>=2&&!save.unlockedAlchemy.includes("rage-tonic"))save.unlockedAlchemy.push("rage-tonic");if(node.index>=3&&!save.unlockedAlchemy.includes("team-elixir"))save.unlockedAlchemy.push("team-elixir");
 }
 export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:string){
