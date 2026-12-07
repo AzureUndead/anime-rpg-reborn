@@ -19,10 +19,54 @@ export function startGame(root:HTMLElement){
  const header=(active:Screen)=>`<header class="game-top"><div class="crest">✦</div><div class="world-title"><small>ЭСТЕРИОН · АКТ I</small><strong>Осколки эфира</strong></div><div class="resource-bar"><span>◈ ${save.coins} монет</span><span>◆ ${save.materials.ore} руды</span><span>♧ ${save.materials.herbs} трав</span></div><nav><button data-screen="map" class="${active==="map"?"on":""}">Карта</button><button data-screen="roster" class="${active==="roster"?"on":""}">Героини</button><button data-screen="workshop" class="${active==="workshop"?"on":""}">Мастерская</button><button data-screen="alchemy" class="${active==="alchemy"?"on":""}">Алхимия</button></nav></header>`;
  const frame=(body:string,active:Screen)=>{root.innerHTML=`<main class="game-frame">${header(active)}${body}<footer class="game-footer">ЭСТЕРИОН <i>✦</i> ПЕРВАЯ ГЛАВА · СОХРАНЕНИЕ В БРАУЗЕРЕ</footer></main>`;root.querySelectorAll<HTMLButtonElement>("[data-screen]").forEach(b=>b.onclick=()=>{screen=b.dataset.screen as Screen;render();});};
  function renderMap(){
-  const nodes=NODES.map(n=>{const unlocked=n.index<=save.unlockedNode,cleared=save.clearedNodes.includes(n.id);return `<button class="map-node map-node-${n.index} ${unlocked?"open":"locked"} ${cleared?"cleared":""} ${nodeId===n.id?"selected":""}" data-node="${n.id}" ${unlocked?"":"disabled"}><span class="node-number">${cleared?"✓":String(n.index).padStart(2,"0")}</span><b>${n.name}</b><small>${n.kind}</small><i>${"★".repeat(save.bestStars[n.id]??0)}${"☆".repeat(3-(save.bestStars[n.id]??0))}</i></button>`;}).join("");
-  const node=NODES.find(n=>n.id===nodeId)!;const unlocked=node.index<=save.unlockedNode;
-  frame(`<section class="map-heading"><div><small>ПУТЬ ЧЕРЕЗ ТРИ РЕГИОНА · АКТ I</small><h1>Путь через Эстерион</h1><p>Разведайте тракт, очистите заражённые стоянки и откройте дорогу к источнику скверны.</p></div><div class="chapter-seal"><span>ГЛАВА</span><b>I</b><small>Начало пути</small></div></section><section class="map-layout"><div class="world-map parchment-map"><div class="map-compass"><span>N</span><b>✦</b><i>S</i></div><div class="map-region-tag tag-plains">ЗЕЛЁНЫЕ РАВНИНЫ</div><div class="map-region-tag tag-forest">ЗАБЫТЫЙ ЛЕС</div><div class="map-region-tag tag-highlands">СЕВЕРНЫЙ ХРЕБЕТ</div><div class="map-region-tag tag-ruins">ДРЕВНИЕ РУИНЫ</div><svg class="atlas-terrain" viewBox="0 0 760 420" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="land" x2="0" y2="1"><stop stop-color="#b6ad7c"/><stop offset="1" stop-color="#627b5d"/></linearGradient><pattern id="paper-grain" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 18 22 4M-5 5 5-5" stroke="#4d513a" stroke-opacity=".12"/></pattern></defs><path d="M0 0H760V420H0Z" fill="url(#land)"/><path d="M0 0H760V420H0Z" fill="url(#paper-grain)"/><path class="atlas-forest" d="M210 50q75-40 145 5t130 5l20 125q-95 65-185 20t-125-30Z"/><path class="atlas-blight" d="M480 180q80-65 190-5l90 125-110 90-180-45Z"/><path class="atlas-river" d="M-20 355q100-115 205-78t155-70 170-18 280-150"/><path class="atlas-mountain" d="m410 0 42 96 48-84 50 105 46-84 72 105 48-40 50 65V0Z"/><path class="atlas-ruins" d="m540 260 30-45 30 45v60h-60ZM630 305v-75h25v75m-48 0h90"/><g class="atlas-tree"><path d="m260 145 18-44 18 44ZM305 166l20-52 20 52ZM375 127l18-43 18 43Z"/></g><path class="atlas-road" d="M92 310 C170 250 210 345 295 270 S420 145 510 210 S620 110 680 82"/></svg><svg class="route-line" viewBox="0 0 760 420" preserveAspectRatio="none"><path d="M92 310 C170 250 210 345 295 270 S420 145 510 210 S620 110 680 82" fill="none" stroke="#f4e2b7" stroke-width="8" stroke-dasharray="2 12" stroke-linecap="round"/><path d="M92 310 C170 250 210 345 295 270 S420 145 510 210 S620 110 680 82" fill="none" stroke="#806d4d" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round"/></svg><div class="map-nodes">${nodes}</div><div class="map-scale">ЭСТЕРИОН · КАРТА ПЕРВОГО АКТА <span>0 ───── 50 лиг</span></div></div><aside class="location-panel"><small>ВЫБРАННАЯ ЛОКАЦИЯ</small><div class="location-art region-art">${regionArt(node.area,node.id)}<span>${sigil("moss")}</span></div><div class="location-type">${node.area} · ${node.kind}</div><h2>${node.name}</h2><p>${node.description}</p><div class="reward-preview"><small>ВОЗМОЖНАЯ ДОБЫЧА</small><b>${node.reward}</b></div>${workshopForNode(node.id)?`<div class="local-workshop"><small>МАСТЕРСКАЯ ЛОКАЦИИ</small><h3>${workshopForNode(node.id)!.name}</h3><p>${workshopForNode(node.id)!.description}</p><button class="quiet-button" id="visit-shop">Посетить мастера →</button></div>`: ""}<div class="party-mini"><small>ТЕКУЩИЙ ОТРЯД</small><div>${save.party.map(id=>portrait(id)).join("")}</div></div><button class="gold-button" id="prepare" ${unlocked?"":"disabled"}>${save.clearedNodes.includes(node.id)?"Повторить сражение":"Подготовиться к бою"} <span>→</span></button></aside></section><section class="map-legend"><span>✦ Пройдено</span><span>◆ Доступно</span><span>◌ Закрыто</span><span>★ Лучший результат</span></section>`,"map");
-  root.querySelectorAll<HTMLButtonElement>("[data-node]").forEach(b=>b.onclick=()=>{nodeId=b.dataset.node!;renderMap();});
+  const mapPoints=[
+   [120,590],[275,455],[430,555],[585,390],[740,505],
+   [895,350],[1050,475],[1205,315],[1360,455],[1515,300],
+   [1670,435],[1825,275],[1980,420],[2135,270],[2290,430]
+  ];
+  const revealedThrough=Math.min(NODES.length,save.unlockedNode+1);
+  const nodes=NODES.slice(0,revealedThrough).map(n=>{
+   const [x,y]=mapPoints[n.index-1]!;
+   const cleared=save.clearedNodes.includes(n.id);
+   const unlocked=n.index<=save.unlockedNode;
+   return `<button class="map-node ${unlocked?"open":"locked"} ${cleared?"cleared":""} ${nodeId===n.id?"selected":""}" data-node="${n.id}" style="left:${x}px;top:${y}px" ${unlocked?"":"disabled"}><span class="node-number">${cleared?"✓":String(n.index).padStart(2,"0")}</span><b>${n.name}</b><small>${n.kind}</small><i>${"★".repeat(save.bestStars[n.id]??0)}${"☆".repeat(3-(save.bestStars[n.id]??0))}</i></button>`;
+  }).join("");
+  const node=NODES.find(n=>n.id===nodeId)!;
+  const unlocked=node.index<=save.unlockedNode;
+  const [frontierX]=mapPoints[Math.max(0,revealedThrough-1)]!;
+  const fogLeft= Math.min(2390,frontierX+105);
+  const route=mapPoints.slice(0,revealedThrough).map(([x,y],i)=>`${i===0?"M":"L"} ${x} ${y+42}`).join(" ");
+  const regionLabel=node.index<=5?"ЗЕЛЁНЫЕ РАВНИНЫ":node.index<=10?"ЗАБЫТЫЙ ЛЕС":"ДРЕВНИЕ РУИНЫ";
+  frame(`<section class="map-heading"><div><small>ПУТЕШЕСТВИЕ · АКТ I</small><h1>Путь через Эстерион</h1><p>Продвигайтесь по тракту. Неизведанные земли скрыты туманом войны.</p></div><div class="chapter-seal"><span>ГЛАВА</span><b>I</b><small>Начало пути</small></div></section>
+  <section class="map-layout"><div class="map-explorer">
+   <div class="map-viewport" id="map-viewport" aria-label="Прокручиваемая карта Эстериона">
+    <div class="world-map map-canvas">
+     <div class="map-region region-one"><span>ЗЕЛЁНЫЕ РАВНИНЫ</span></div><div class="map-region region-two"><span>ЗАБЫТЫЙ ЛЕС</span></div><div class="map-region region-three"><span>ДРЕВНИЕ РУИНЫ</span></div>
+     <svg class="map-landscape" viewBox="0 0 2400 760" preserveAspectRatio="none" aria-hidden="true">
+      <defs><pattern id="map-grain" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M0 34 38 4M-8 8 8-8" stroke="#e9d8a4" stroke-opacity=".08"/></pattern></defs>
+      <path d="M0 0H2400V760H0Z" fill="url(#map-grain)"/>
+      <path class="map-river" d="M-20 210Q280 310 430 185T850 210T1250 170T1660 230T2050 180T2420 250"/>
+      <path class="map-hills" d="M0 640Q220 490 440 630T880 600T1320 620T1760 560T2200 610T2420 550V760H0Z"/>
+      <g class="map-forest-art"><path d="m340 390 45-130 45 130Zm85 40 38-112 38 112Zm770-65 48-140 48 140Zm90 42 39-116 39 116Zm570-40 48-140 48 140Zm85 38 38-112 38 112Z"/></g>
+      <g class="map-ruin-art"><path d="M1740 530V365q75-110 150 0v165m80 0V405h70v125m-325 0h430"/></g>
+     </svg>
+     <svg class="route-line map-route" viewBox="0 0 2400 760" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/><path class="route-road" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/></svg>
+     <div class="map-nodes">${nodes}</div>
+     <div class="fog-of-war" style="left:${fogLeft}px"><span>НЕИЗВЕДАННЫЕ ЗЕМЛИ</span><i>✦</i></div>
+     <div class="map-canvas-caption">ЭСТЕРИОН · КАРТА ПЕРВОГО АКТА</div>
+    </div>
+   </div>
+   <div class="map-navigation"><button id="map-left" aria-label="Прокрутить карту назад">←</button><span>ПЕРЕМЕЩЕНИЕ ПО КАРТЕ</span><button id="map-right" aria-label="Прокрутить карту вперёд">→</button></div>
+  </div>
+  <aside class="location-panel"><small>ВЫБРАННАЯ ЛОКАЦИЯ</small><div class="location-art region-art">${regionArt(node.area,node.id)}<span>${sigil("moss")}</span></div><div class="location-type">${node.area} · ${node.kind}</div><h2>${node.name}</h2><p>${node.description}</p><div class="reward-preview"><small>ВОЗМОЖНАЯ ДОБЫЧА</small><b>${node.reward}</b></div>${workshopForNode(node.id)?`<div class="local-workshop"><small>МАСТЕРСКАЯ ЛОКАЦИИ</small><h3>${workshopForNode(node.id)!.name}</h3><p>${workshopForNode(node.id)!.description}</p><button class="quiet-button" id="visit-shop">Посетить мастера →</button></div>`: ""}<div class="party-mini"><small>ТЕКУЩИЙ ОТРЯД</small><div>${save.party.map(id=>portrait(id)).join("")}</div></div><button class="gold-button" id="prepare" ${unlocked?"":"disabled"}>${save.clearedNodes.includes(node.id)?"Повторить сражение":"Подготовиться к бою"} <span>→</span></button></aside></section>
+  <section class="map-legend"><span>✦ Пройдено</span><span>◆ Доступно</span><span>◌ Следующая стоянка</span><span>☁ Туман войны</span></section>`,"map");
+  const viewport=$("#map-viewport",root);
+  const selectedPoint=mapPoints[node.index-1]!;
+  window.setTimeout(()=>viewport.scrollTo({left:Math.max(0,selectedPoint[0]-viewport.clientWidth*.42),behavior:"smooth"}),0);
+  const pan=(direction:number)=>viewport.scrollBy({left:direction*Math.max(260,viewport.clientWidth*.72),behavior:"smooth"});
+  $("#map-left",root).onclick=()=>pan(-1);$("#map-right",root).onclick=()=>pan(1);
+  viewport.addEventListener("wheel",event=>{if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){event.preventDefault();viewport.scrollLeft+=event.deltaY;}},{passive:false});
+  root.querySelectorAll<HTMLButtonElement>("[data-node]").forEach(button=>button.onclick=()=>{nodeId=button.dataset.node!;renderMap();});
   const visit=$("#visit-shop",root);if(visit)visit.onclick=()=>{shopNodeId=nodeId;screen="shop";renderShop();};
   $("#prepare",root).onclick=()=>renderPreparation();
  }
