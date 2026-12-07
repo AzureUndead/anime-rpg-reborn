@@ -81,7 +81,8 @@ function enemyPhase(s:BattleState){
   const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??(enemy.role==="caster"?heroes.find(h=>h.id==="healer"||h.id==="mage")??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b):heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b));
   if(enemy.role==="support"){
    const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}\n   const protectedAlly=alive(s,"enemies").filter(e=>e.id!==enemy.id).sort((a,b)=>b.attack-a.attack)[0];\n   if(protectedAlly){protectedAlly.shield+=14;note(s,enemy.name+" укрывает "+protectedAlly.name+" эфирным барьером: щит 14.");continue;}
+   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 12.");continue;}
+   const protectedAlly=alive(s,"enemies").filter(e=>e.id!==enemy.id).sort((a,b)=>b.attack-a.attack)[0];\n   if(protectedAlly){protectedAlly.shield+=14;note(s,enemy.name+" укрывает "+protectedAlly.name+" эфирным барьером: щит 14.");continue;}
   }
   let raw=enemy.attack;
   if(enemy.role==="caster"){
