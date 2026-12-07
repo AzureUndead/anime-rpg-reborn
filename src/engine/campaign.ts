@@ -39,7 +39,7 @@ export function loadSave():GameSave{
  try{
   const raw=localStorage.getItem("esterion-save-v2")??localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);
   const old=JSON.parse(raw) as Partial<GameSave>;const save={...structuredClone(DEFAULT_SAVE),...old,version:2,blueprints:[...new Set([...(old.blueprints??[]),...(old.version===1?["bronze-sword","oak-buckler"]:[])])],gearStars:{...DEFAULT_SAVE.gearStars,...old.gearStars},materials:{...DEFAULT_SAVE.materials,...old.materials},gear:{...DEFAULT_SAVE.gear,...old.gear},subclasses:{...DEFAULT_SAVE.subclasses,...old.subclasses},bestStars:{...DEFAULT_SAVE.bestStars,...old.bestStars}};
-  save.forgeLevel=Math.max(1,Math.min(3,Number(old.forgeLevel)||1));save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
+  save.forgeLevel=Math.max(1,Math.min(3,Number(old.forgeLevel)||1));save.subclasses={...save.subclasses};for(const hero of Object.keys(SUBCLASSES) as HeroId[]){if(!SUBCLASSES[hero].some(item=>item.id===save.subclasses[hero]))save.subclasses[hero]=DEFAULT_SAVE.subclasses[hero];}save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
   save.blueprints=save.blueprints.filter(id=>GEAR.some(g=>g.id===id));return save;
  }catch{return structuredClone(DEFAULT_SAVE);}
 }

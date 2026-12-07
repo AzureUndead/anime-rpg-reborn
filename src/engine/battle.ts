@@ -2,7 +2,7 @@ export type HeroId = "warrior" | "mage" | "healer" | "rogue" | "beast";
 export type Side = "heroes" | "enemies";
 export interface Unit {
   id:string; name:string; side:Side; hp:number; maxHp:number; attack:number; defense:number;
-  guardTurns:number; burnTurns:number; burnDamage:number; marked:boolean; alive:boolean; chargeTurns:number; chargeTargetId:string|null;
+  guardTurns:number; burnTurns:number; burnDamage:number; marked:boolean; alive:boolean; chargeTurns:number; chargeTargetId:string|null; skillCooldown:number;
   shield:number; stunned:boolean; role:"bruiser"|"support"|"caster";
 }
 export interface BattleState {
@@ -47,12 +47,12 @@ export function encounterPreview(encounterId:string){return ENCOUNTERS[encounter
 function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&u.alive)}
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
-function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null};}
+function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0};}
 export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
  if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
- const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,role:"bruiser" as const};});
+ const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,role:"bruiser" as const};});
  return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
 function hit(s:BattleState,source:Unit,target:Unit,raw:number){
@@ -96,6 +96,7 @@ function enemyPhase(s:BattleState){
   if(!target.alive)note(s,`${target.name} теряет сознание!`);
  }
  if(alive(s,"heroes").length===0){s.phase="defeat";note(s,"Отряд пал. Подготовьте другую тактику и попробуйте снова.");return;}
+ for(const h of s.units.filter(u=>u.side==="heroes"&&u.skillCooldown>0))h.skillCooldown--;
  s.turn++;s.acted=[];s.potionsUsed=[];s.activeIndex=s.party.findIndex(id=>get(s,id).alive);s.phase="heroes";
 }
 function finishHeroAction(s:BattleState,heroId:HeroId){
@@ -117,6 +118,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
  if(action==="attack"){
   if(target.side!=="enemies")throw new Error("Для атаки выберите врага");hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+8);
  }else if(action==="skill"){
+  if(hero.skillCooldown>0)throw new Error("Умение ещё перезаряжается");
   const classId=classIds[heroId]??"";
   const enemies=allEnemies(s),team=alive(s,"heroes");
   const enemyOnly=()=>{if(target.side!=="enemies")throw new Error("Выберите врага");};
@@ -158,6 +160,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
    case "blood-fighter":{const dealt=strike(1.1);heal(hero,Math.floor(dealt*.35));break;}
    default:throw new Error("Для выбранного подкласса ещё не настроено умение");
   }
+  hero.skillCooldown=2;
   function strikeToAlly(){target.guardTurns=2;target.shield+=22;note(s,hero.name+" принимает стойку рыцаря и прикрывает "+target.name+".");}
   s.rage=Math.min(100,s.rage+6);
  }else{
