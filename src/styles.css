@@ -106,3 +106,36 @@
 .gold-button{box-shadow:0 4px 14px #c69b5a22,inset 0 1px #fff7}
 .gold-button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px)}
 @media(max-width:720px){.hero-card-ornament{right:3px;top:3px}.hero-card-ornament .geo-sigil{width:60px;height:60px}.battle-scene{min-height:420px}.scene-moon{width:58px;height:58px;right:8%;top:26px}.ground-rune{width:170px;height:56px}}
+
+/* Crafting and alchemy workshop illustrations */
+.alchemy-showcase,.forge-showcase{position:relative;min-height:235px;overflow:hidden;border:1px solid #80664f;border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#9bbf9a25,transparent 52%),linear-gradient(145deg,#283d39,#201c2b 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;isolation:isolate}
+.forge-showcase{background:radial-gradient(ellipse at 50% 60%,#d18b4b28,transparent 48%),linear-gradient(145deg,#45332f,#211b29 78%)}
+.alchemy-showcase:before,.forge-showcase:before{content:"";position:absolute;inset:10px;border:1px solid #d5b27b55;clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));pointer-events:none}
+.alchemy-showcase:after,.forge-showcase:after{content:"";position:absolute;width:185px;height:185px;border:1px solid #d5b27b45;border-radius:50%;box-shadow:0 0 0 12px #d5b27b0b,0 0 0 25px #d5b27b08;z-index:-1}
+.craft-illustration{width:160px;height:125px;filter:drop-shadow(0 9px 14px #0008);overflow:visible}
+.alchemy-showcase .craft-illustration{filter:drop-shadow(0 0 16px #9dc9a077)}
+.forge-showcase .craft-illustration{filter:drop-shadow(0 0 13px #d68c4d66)}
+.alchemy-showcase>div:last-child,.forge-showcase>div:last-child{display:grid;gap:5px;max-width:250px;z-index:1}
+.alchemy-showcase small,.forge-showcase small{font-size:8px;letter-spacing:.22em;color:#d4bd91;font-weight:800}
+.alchemy-showcase b,.forge-showcase b{font:700 22px 'Cormorant Garamond',serif;color:#f1dfc5}
+.alchemy-showcase span,.forge-showcase span{font-size:9px;line-height:1.55;color:#c1b2b1}
+.showcase-orbit{position:absolute;width:230px;height:76px;border:1px solid #b4d4a044;border-radius:50%;transform:rotate(-25deg);top:65px;box-shadow:0 0 18px #9bc69a18}
+.forge-embers{position:absolute;width:220px;height:90px;bottom:40px;background:radial-gradient(ellipse,#d68c4b26,transparent 70%);filter:blur(8px)}
+.workshop-layout{align-items:start}
+.materials-panel,.inventory-panel{backdrop-filter:blur(6px)}
+.material-grid>div b{font:700 21px 'Cormorant Garamond',serif}
+.recipe-icon{border:1px solid #987653;background:radial-gradient(circle,#594252,#211b29);color:#e5c58e;display:grid;place-items:center}
+.recipe-list article button{border:1px solid #987653;border-radius:8px;background:linear-gradient(145deg,#493344,#28202d);padding:9px 13px;color:#ecd5a9;font-size:10px}
+.recipe-list article button:hover:not(:disabled){border-color:#e6c58d;background:#57404a}
+.inventory-item{border-bottom:1px solid #604b52;padding:11px 5px}
+.inventory-item>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a78961;border-radius:9px;background:radial-gradient(circle,#604653,#211b29);color:#e7ca91}
+.map-node{backdrop-filter:blur(3px);box-shadow:0 5px 14px #101a18aa,inset 0 1px #fff3}
+.map-node.open{background:linear-gradient(145deg,#3b5549ee,#243b35ee);border:1px solid #b8bd8c}
+.map-node.selected{box-shadow:0 0 0 3px #e6c58d55,0 0 25px #e6c58d66,inset 0 1px #fff6}
+.map-node.cleared .node-number{background:linear-gradient(145deg,#e1ca92,#9b7a4c);color:#211b29}
+.location-panel{background:linear-gradient(155deg,#302737f5,#1e1a25f5);border:1px solid #8a6c58;box-shadow:inset 0 1px #fff2,0 12px 26px #0005}
+.reward-preview{border:1px solid #725b54;background:linear-gradient(145deg,#3a2c39,#251e2b);padding:12px;border-radius:10px}
+.map-legend{border-top:1px solid #6e594e;padding-top:12px}
+.map-legend span{display:inline-flex;align-items:center;gap:6px;border:1px solid #604b49;border-radius:20px;padding:6px 10px;background:#231e2b;color:#d0c0ad;font-size:9px}
+@media(min-width:1050px){.workshop-layout{grid-template-columns:minmax(210px,280px) minmax(0,1fr) 260px}.alchemy-showcase,.forge-showcase{grid-column:1;grid-row:1}.materials-panel{grid-column:2;grid-row:1}.inventory-panel{grid-column:3;grid-row:1}}
+@media(max-width:1049px){.alchemy-showcase,.forge-showcase{min-height:185px}.craft-illustration{height:105px;width:135px}}
