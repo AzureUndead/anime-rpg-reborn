@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {act,createBattle,currentHero,setBattleClasses,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
+import {act,createBattle,currentHero,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
 import {NODES} from "../src/engine/campaign";
 
 type Result={node:string;strategy:string;phase:string;turns:number;remainingHp:number;maxHp:number;defeated:number;waves:number};
@@ -12,8 +12,7 @@ function chooseEnemy(s:BattleState){
  })[0]!;
 }
 function simulate(node:string,strategy:"basic"|"tactical"):Result{
- setBattleClasses(DEFAULT_CLASS_IDS);
- const s=createBattle(PARTY,node);
+ const s=createBattle(PARTY,node,DEFAULT_CLASS_IDS);
  let guard=0;
  while(s.phase!=="victory"&&s.phase!=="defeat"&&guard++<180){
   const heroId=currentHero(s);

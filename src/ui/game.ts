@@ -1,4 +1,4 @@
-import {act,battleStars,createBattle,currentHero,enemyIntent,encounterPreview,HEROES,setBattleClasses,usePotion,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
+import {act,battleStars,createBattle,currentHero,enemyIntent,encounterPreview,HEROES,usePotion,type BattleState,type HeroAction,type HeroId} from "../engine/battle";
 import {ALCHEMY_RECIPES,brewPotion,buyBlueprint,craft,GEAR,loadSave,NODES,saveGame,SUBCLASSES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear,workshopForNode} from "../engine/campaign";
 type Screen="map"|"roster"|"workshop"|"alchemy"|"shop"|"battle";
 const $=(q:string,s:ParentNode)=>s.querySelector<HTMLElement>(q)!;
@@ -41,7 +41,7 @@ export function startGame(root:HTMLElement){
   $("#back",root).onclick=renderMap;$("#enter",root).onclick=()=>startBattle();
  }
  function applyGear(s:BattleState){for(const id of s.party){const u=s.units.find(x=>x.id===id)!;const load=save.gear[id];for(const gearId of [load.weapon,load.offhand]){if(!gearId)continue;const g=GEAR.find(x=>x.id===gearId);if(!g)continue;const level=save.gearStars[gearId]??1;u.attack+=(g.attack??0)*level;u.maxHp+=(g.health??0)*level;u.hp+=(g.health??0)*level;u.defense+=(g.defense??0)*level;}}s.initialHp=s.party.reduce((n,id)=>n+s.units.find(u=>u.id===id)!.maxHp,0);}
- function startBattle(){resultStars=0;setBattleClasses(save.subclasses);battle=createBattle(save.party,nodeId);applyGear(battle);battle.potionInventory={healing:save.potionStock.healing,rage:save.potionStock.rage,team:save.potionStock.team};battle.potions=Object.values(battle.potionInventory).reduce((a,n)=>a+n,0);action="attack";targetId=battle.units.find(u=>u.side==="enemies"&&u.alive)!.id;screen="battle";renderBattle();}
+ function startBattle(){resultStars=0;battle=createBattle(save.party,nodeId,save.subclasses);applyGear(battle);battle.potionInventory={healing:save.potionStock.healing,rage:save.potionStock.rage,team:save.potionStock.team};battle.potions=Object.values(battle.potionInventory).reduce((a,n)=>a+n,0);action="attack";targetId=battle.units.find(u=>u.side==="enemies"&&u.alive)!.id;screen="battle";renderBattle();}
  function renderBattle(){
   const s=battle;if(!s)return;const actorId=currentHero(s),actor=actorId?hero(actorId):null,activeUnit=actorId?s.units.find(u=>u.id===actorId)??null:null, enemies=s.units.filter(u=>u.side==="enemies"),allies=s.party.map(id=>s.units.find(u=>u.id===id)!);
   const stageEnemies=enemies.filter(e=>e.alive);

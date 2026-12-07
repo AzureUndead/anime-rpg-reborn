@@ -9,12 +9,10 @@ export interface BattleState {
   units:Unit[]; party:HeroId[]; activeIndex:number; turn:number; rage:number;
   phase:"heroes"|"enemies"|"victory"|"defeat"; log:string[]; acted:string[];
   wave:number; waveCount:number; potions:number; potionInventory:Record<PotionKind,number>; potionsUsed:string[];
-  defeated:number; initialHp:number; encounterId:string;
+  defeated:number; initialHp:number; encounterId:string; classes:Record<HeroId,string>;
 }
 export type HeroAction = "attack"|"skill"|"rage";
 export const DEFAULT_CLASS_IDS:Record<HeroId,string>={warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"};
-let classIds:Record<HeroId,string>={...DEFAULT_CLASS_IDS};
-export function setBattleClasses(ids:Record<HeroId,string>){classIds={...DEFAULT_CLASS_IDS,...ids};}
 export type PotionKind = "healing"|"rage"|"team";
 export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string;portrait:string}[]=[
  {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Союзница получает защиту на 2 хода",hp:150,attack:24,defense:13,rage:"Боевой приказ: весь отряд получает щит",portrait:"aurelia"},
@@ -49,7 +47,7 @@ function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
 function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,tauntTurns:0};}
-export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
+export function createBattle(party:HeroId[],encounterId="forest-path",classes:Partial<Record<HeroId,string>>={}):BattleState{
  if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
@@ -120,7 +118,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
   if(target.side!=="enemies")throw new Error("Для атаки выберите врага");hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+8);
  }else if(action==="skill"){
   if(hero.skillCooldown>0)throw new Error("Умение ещё перезаряжается");
-  const classId=classIds[heroId]??"";
+  const classId=s.classes[heroId]??DEFAULT_CLASS_IDS[heroId];
   const enemies=allEnemies(s),team=alive(s,"heroes");
   const enemyOnly=()=>{if(target.side!=="enemies")throw new Error("Выберите врага");};
   const allyOnly=()=>{if(target.side!=="heroes")throw new Error("Выберите союзницу");};
@@ -205,4 +203,4 @@ export function battleStars(s:BattleState){
  const heroes=alive(s,"heroes");const ratio=heroes.reduce((n,h)=>n+h.hp,0)/Math.max(1,s.initialHp);
  return ratio>=.72&&s.turn<=4?3:ratio>=.4?2:1;
 }
-export function resetBattle(party:HeroId[],encounterId="forest-path"){return createBattle(party,encounterId);}
+export function resetBattle(party:HeroId[],encounterId="forest-path",classes:Partial<Record<HeroId,string>>={}){return createBattle(party,encounterId,classes);}
