@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {buyBlueprint,craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode,upgradeForge,upgradeGear} from "../src/engine/campaign";
+import {buyBlueprint,brewPotion,craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear} from "../src/engine/campaign";
 import type {GameSave} from "../src/engine/campaign";
 function fresh():GameSave{return structuredClone(DEFAULT_SAVE);}
 describe("campaign progression and workshop",()=>{
@@ -44,4 +44,21 @@ it("forge upgrades raise the minimum crafting quality and replaying cleared leve
  const s=structuredClone(DEFAULT_SAVE);s.materials.ore=100;s.materials.wood=100;s.coins=100;
  upgradeForge(s);expect(s.forgeLevel).toBe(2);s.blueprints.push("bronze-sword");craft(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);
  const before=s.materials.ore;rewardNode(s,"forest-path",2);expect(s.materials.ore).toBeGreaterThan(before);
+});
+
+describe("alchemy progression",()=>{
+ it("brews all three potion families from a separate ingredient bag",()=>{
+  const s=structuredClone(DEFAULT_SAVE);s.alchemyIngredients={vials:30,water:30,berries:30,roots:30};s.unlockedAlchemy=["healing-draught","rage-tonic","team-elixir"];
+  expect(brewPotion(s,"healing-draught")).toBe(1);expect(s.potionStock.healing).toBe(3);
+  brewPotion(s,"rage-tonic");brewPotion(s,"team-elixir");
+  expect(s.potionStock.rage).toBe(1);expect(s.potionStock.team).toBe(1);
+ });
+ it("increases guaranteed potion yield with cauldron level",()=>{
+  const s=structuredClone(DEFAULT_SAVE);s.alchemyIngredients={vials:30,water:30,berries:30,roots:30};
+  upgradeCauldron(s);expect(s.cauldronLevel).toBe(2);expect(brewPotion(s,"healing-draught")).toBe(2);expect(s.potionStock.healing).toBe(4);
+ });
+ it("rejects locked recipes and insufficient ingredients without spending anything",()=>{
+  const s=structuredClone(DEFAULT_SAVE);expect(()=>brewPotion(s,"rage-tonic")).toThrow("не открыт");
+  s.alchemyIngredients={vials:0,water:0,berries:0,roots:0};expect(()=>brewPotion(s,"healing-draught")).toThrow("Недостаточно");expect(s.potionStock.healing).toBe(2);
+ });
 });

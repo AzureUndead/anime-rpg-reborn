@@ -8,14 +8,14 @@ export interface Unit {
 export interface BattleState {
   units:Unit[]; party:HeroId[]; activeIndex:number; turn:number; rage:number;
   phase:"heroes"|"enemies"|"victory"|"defeat"; log:string[]; acted:string[];
-  wave:number; waveCount:number; potions:number; potionsUsed:string[];
+  wave:number; waveCount:number; potions:number; potionInventory:Record<PotionKind,number>; potionsUsed:string[];
   defeated:number; initialHp:number; encounterId:string;
 }
 export type HeroAction = "attack"|"skill"|"rage";
 export const DEFAULT_CLASS_IDS:Record<HeroId,string>={warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"};
 let classIds:Record<HeroId,string>={...DEFAULT_CLASS_IDS};
 export function setBattleClasses(ids:Record<HeroId,string>){classIds={...DEFAULT_CLASS_IDS,...ids};}
-export type PotionKind = "healing"|"rage";
+export type PotionKind = "healing"|"rage"|"team";
 export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string;portrait:string}[]=[
  {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Союзница получает защиту на 2 хода",hp:150,attack:24,defense:13,rage:"Боевой приказ: весь отряд получает щит",portrait:"aurelia"},
  {id:"mage",name:"Мира",role:"Чародейка",tagline:"Магия и урон по области",skill:"Огненная печать",skillText:"Урон и горение на 2 хода",hp:94,attack:30,defense:5,rage:"Метеор: мощный удар по всем врагам",portrait:"mira"},
@@ -54,7 +54,7 @@ export function createBattle(party:HeroId[],encounterId="forest-path"):BattleSta
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
  const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,tauntTurns:0,role:"bruiser" as const};});
- return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
+ return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionInventory:{healing:2,rage:0,team:0},potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
 function hit(s:BattleState,source:Unit,target:Unit,raw:number){
  const bonus=target.marked?Math.round(raw*.35):0;const guarded=target.guardTurns>0;
@@ -80,7 +80,7 @@ function enemyPhase(s:BattleState){
  for(const enemy of alive(s,"enemies")){
   const heroes=alive(s,"heroes");if(!heroes.length)break;
   if(enemy.stunned){enemy.stunned=false;note(s,enemy.name+" пропускает ход: оглушён.");continue;}
-  const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
+  const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??(enemy.role==="caster"?heroes.find(h=>h.id==="healer"||h.id==="mage")??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b):heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b));
   if(enemy.role==="support"){
    const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
    if(wounded){const heal=Math.min(24,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=8;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
@@ -178,12 +178,13 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
 }
 export function usePotion(s:BattleState,heroId:HeroId,kind:PotionKind){
  if(s.phase!=="heroes"||currentHero(s)!==heroId)throw new Error("Зелье можно использовать только в ход героини");
- if(s.potions<=0)throw new Error("Зелья закончились");
+ if((s.potionInventory?.[kind]??0)<=0)throw new Error("Этого зелья нет в запасе");
  if(s.potionsUsed.includes(heroId))throw new Error("Эта героиня уже использовала зелье в этом раунде");
  const hero=get(s,heroId);
- if(kind==="healing"){const healed=Math.min(45,hero.maxHp-hero.hp);if(healed===0)throw new Error("Здоровье уже полное");hero.hp+=healed;note(s,`${hero.name} выпивает лечебное зелье: +${healed} HP.`);}
- else{const before=s.rage;s.rage=Math.min(100,s.rage+35);note(s,`Зелье ярости: шкала увеличена на ${s.rage-before}.`);}
- s.potions--;s.potionsUsed.push(heroId);
+ if(kind==="healing"){const healed=Math.min(45,hero.maxHp-hero.hp);if(healed===0)throw new Error("Здоровье уже полное");hero.hp+=healed;note(s,`${hero.name} выпивает отвар живицы: +${healed} HP.`);}
+ else if(kind==="rage"){const before=s.rage;s.rage=Math.min(100,s.rage+35);note(s,`Эфирный тоник: шкала ярости увеличена на ${s.rage-before}.`);}
+ else{const team=alive(s,"heroes");const total=team.reduce((sum,u)=>sum+Math.min(28,u.maxHp-u.hp),0);if(total===0)throw new Error("Здоровье отряда уже полное");team.forEach(u=>u.hp=Math.min(u.maxHp,u.hp+28));note(s,`Эликсир сплочения восстанавливает отряду ${total} HP.`);}
+ s.potionInventory[kind]--;s.potions=Math.max(0,s.potionInventory.healing+s.potionInventory.rage+s.potionInventory.team);s.potionsUsed.push(heroId);
 }
 export function currentHero(s:BattleState){
  for(let offset=0;offset<s.party.length;offset++){

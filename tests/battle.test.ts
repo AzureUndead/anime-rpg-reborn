@@ -85,3 +85,11 @@ describe("encounter registry integrity",()=>{
   expect(()=>createBattle(["warrior","mage","healer"],"missing-node")).toThrow("Неизвестное сражение");
  });
 });
+
+it("uses separate team elixir inventory and restores every living heroine",()=>{
+ const s=createBattle(["warrior","mage","healer"]);s.potionInventory={healing:0,rage:0,team:1};s.potions=1;
+ s.units.find(u=>u.id==="warrior")!.hp-=30;s.units.find(u=>u.id==="mage")!.hp-=20;
+ usePotion(s,"warrior","team");
+ expect(s.units.find(u=>u.id==="warrior")!.hp).toBe(150);expect(s.units.find(u=>u.id==="mage")!.hp).toBe(94);
+ expect(s.potionInventory.team).toBe(0);
+});

@@ -1,11 +1,11 @@
 import type {HeroId} from "./battle";
 export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number;ore:number;wood:number;herbs:number;blueprintCost:number;workshopNode:string}
 export interface GameSave {
- version:number;unlockedNode:number;forgeLevel:number;blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
+ version:number;unlockedNode:number;forgeLevel:number;cauldronLevel:number;alchemyIngredients:{vials:number;water:number;berries:number;roots:number};potionStock:{healing:number;rage:number;team:number};unlockedAlchemy:string[];blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
  potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
  inventory:string[];bestStars:Record<string,number>;
 }
-export const DEFAULT_SAVE:GameSave={version:2,unlockedNode:1,forgeLevel:1,blueprints:["bronze-sword","oak-buckler"],gearStars:{},clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
+export const DEFAULT_SAVE:GameSave={version:3,unlockedNode:1,forgeLevel:1,cauldronLevel:1,alchemyIngredients:{vials:6,water:6,berries:4,roots:3},potionStock:{healing:2,rage:0,team:0},unlockedAlchemy:["healing-draught"],blueprints:["bronze-sword","oak-buckler"],gearStars:{},clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
 export const NODES=[
  {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
  {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
@@ -46,12 +46,12 @@ export function blueprintsAtWorkshop(nodeId:string,save:GameSave){return GEAR.fi
 export function loadSave():GameSave{
  try{
   const raw=localStorage.getItem("esterion-save-v2")??localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);
-  const old=JSON.parse(raw) as Partial<GameSave>;const save={...structuredClone(DEFAULT_SAVE),...old,version:2,blueprints:[...new Set([...(old.blueprints??[]),...(old.version===1?["bronze-sword","oak-buckler"]:[])])],gearStars:{...DEFAULT_SAVE.gearStars,...old.gearStars},materials:{...DEFAULT_SAVE.materials,...old.materials},gear:{...DEFAULT_SAVE.gear,...old.gear},subclasses:{...DEFAULT_SAVE.subclasses,...old.subclasses},bestStars:{...DEFAULT_SAVE.bestStars,...old.bestStars}};
-  save.forgeLevel=Math.max(1,Math.min(3,Number(old.forgeLevel)||1));save.subclasses={...save.subclasses};for(const hero of Object.keys(SUBCLASSES) as HeroId[]){if(!SUBCLASSES[hero].some(item=>item.id===save.subclasses[hero]))save.subclasses[hero]=DEFAULT_SAVE.subclasses[hero];}save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
+  const old=JSON.parse(raw) as Partial<GameSave>;const save={...structuredClone(DEFAULT_SAVE),...old,version:3,cauldronLevel:Math.max(1,Math.min(3,Number(old.cauldronLevel)||1)),alchemyIngredients:{...DEFAULT_SAVE.alchemyIngredients,...old.alchemyIngredients},potionStock:{...DEFAULT_SAVE.potionStock,...old.potionStock,...(old.potionStock?{}:{healing:old.potions??2})},unlockedAlchemy:Array.isArray(old.unlockedAlchemy)?old.unlockedAlchemy:["healing-draught"],blueprints:[...new Set([...(old.blueprints??[]),...(old.version===1?["bronze-sword","oak-buckler"]:[])])],gearStars:{...DEFAULT_SAVE.gearStars,...old.gearStars},materials:{...DEFAULT_SAVE.materials,...old.materials},gear:{...DEFAULT_SAVE.gear,...old.gear},subclasses:{...DEFAULT_SAVE.subclasses,...old.subclasses},bestStars:{...DEFAULT_SAVE.bestStars,...old.bestStars}};
+  save.forgeLevel=Math.max(1,Math.min(3,Number(old.forgeLevel)||1));save.cauldronLevel=Math.max(1,Math.min(3,Number(save.cauldronLevel)||1));save.potions=save.potionStock.healing;save.subclasses={...save.subclasses};for(const hero of Object.keys(SUBCLASSES) as HeroId[]){if(!SUBCLASSES[hero].some(item=>item.id===save.subclasses[hero]))save.subclasses[hero]=DEFAULT_SAVE.subclasses[hero];}save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
   save.blueprints=save.blueprints.filter(id=>GEAR.some(g=>g.id===id));return save;
  }catch{return structuredClone(DEFAULT_SAVE);}
 }
-export function saveGame(save:GameSave){save.version=2;localStorage.setItem("esterion-save-v2",JSON.stringify(save));}
+export function saveGame(save:GameSave){save.version=3;save.potions=save.potionStock.healing;localStorage.setItem("esterion-save-v2",JSON.stringify(save));}
 export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
  if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;return;}
@@ -59,7 +59,7 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  save.coins+=node.index===1?18:node.index===2?26:35;
  save.materials.ore+=node.index===1?3:node.index===2?4:6;
  save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
- save.potions+=1;
+ save.potionStock.healing+=1;save.potions=save.potionStock.healing;save.alchemyIngredients.vials+=2;save.alchemyIngredients.water+=2;save.alchemyIngredients.berries+=node.index>=3?2:1;save.alchemyIngredients.roots+=node.index>=4?2:1;if(node.index>=2&&!save.unlockedAlchemy.includes("rage-tonic"))save.unlockedAlchemy.push("rage-tonic");if(node.index>=3&&!save.unlockedAlchemy.includes("team-elixir"))save.unlockedAlchemy.push("team-elixir");
 }
 export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:string){
  const item=GEAR.find(g=>g.id===blueprintId);if(!item)throw new Error("Чертёж не найден");
@@ -69,13 +69,38 @@ export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:st
  save.coins-=item.blueprintCost;save.blueprints.push(blueprintId);
 }
 export function craft(save:GameSave,recipe:string){
- if(recipe==="healing-potion"){if(save.materials.herbs<4)throw new Error("Недостаточно трав");save.materials.herbs-=4;save.potions+=2;return;}
+ if(recipe==="healing-potion"||recipe==="healing-draught"){brewPotion(save,"healing-draught");return;}
  const item=GEAR.find(g=>g.id===recipe);if(!item)throw new Error("Неизвестный рецепт");
  if(!save.blueprints.includes(recipe))throw new Error("Сначала изучите чертёж в лавке мастера");
  if(save.inventory.includes(recipe))throw new Error("Предмет уже создан — его можно улучшить");
  if(save.materials.ore<item.ore||save.materials.wood<item.wood||save.materials.herbs<item.herbs)throw new Error("Недостаточно материалов");
  save.materials.ore-=item.ore;save.materials.wood-=item.wood;save.materials.herbs-=item.herbs;save.inventory.push(recipe);save.gearStars[recipe]=save.forgeLevel;
 }
+
+export type AlchemyRecipeId="healing-draught"|"rage-tonic"|"team-elixir";
+export const ALCHEMY_RECIPES:{id:AlchemyRecipeId;name:string;description:string;unlockNode:number;ingredients:{vials:number;water:number;berries:number;roots:number};effect:string;kind:"healing"|"rage"|"team"}[]=[
+ {id:"healing-draught",name:"Отвар живицы",description:"Восстанавливает 45 HP выбранной героине",unlockNode:1,ingredients:{vials:2,water:2,berries:2,roots:0},effect:"45 HP одной героине",kind:"healing"},
+ {id:"rage-tonic",name:"Эфирный тоник",description:"Заполняет Перец ярости на 35 единиц",unlockNode:2,ingredients:{vials:2,water:2,berries:1,roots:1},effect:"+35 ярости",kind:"rage"},
+ {id:"team-elixir",name:"Эликсир сплочения",description:"Восстанавливает 28 HP всему отряду",unlockNode:3,ingredients:{vials:3,water:2,berries:2,roots:2},effect:"28 HP всему отряду",kind:"team"}
+];
+export function brewPotion(save:GameSave,recipeId:string){
+ const recipe=ALCHEMY_RECIPES.find(r=>r.id===recipeId);if(!recipe)throw new Error("Рецепт алхимии не найден");
+ if(!save.unlockedAlchemy.includes(recipeId))throw new Error("Рецепт ещё не открыт");
+ const bag=save.alchemyIngredients;
+ for(const key of Object.keys(recipe.ingredients) as (keyof typeof bag)[])if(bag[key]<recipe.ingredients[key])throw new Error("Недостаточно алхимических ингредиентов");
+ for(const key of Object.keys(recipe.ingredients) as (keyof typeof bag)[])bag[key]-=recipe.ingredients[key];
+ save.potionStock[recipe.kind]+=save.cauldronLevel;save.potions=save.potionStock.healing;
+ return save.cauldronLevel;
+}
+export function upgradeCauldron(save:GameSave){
+ if(save.cauldronLevel>=3)throw new Error("Котёл уже улучшен до максимума");
+ const next=save.cauldronLevel+1,cost={vials:next*3,water:next*3,berries:next*2,roots:next*2};
+ const bag=save.alchemyIngredients;
+ for(const key of Object.keys(cost) as (keyof typeof cost)[])if(bag[key]<cost[key])throw new Error("Недостаточно ингредиентов для улучшения котла");
+ for(const key of Object.keys(cost) as (keyof typeof cost)[])bag[key]-=cost[key];
+ save.cauldronLevel=next;
+}
+
 export function upgradeForge(save:GameSave){
  if(save.forgeLevel>=3)throw new Error("Наковальня уже улучшена до максимума");
  const next=save.forgeLevel+1,ore=next*12,wood=next*8,coins=next*15;
