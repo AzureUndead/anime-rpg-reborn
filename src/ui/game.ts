@@ -20,9 +20,9 @@ export function startGame(root:HTMLElement){
  const frame=(body:string,active:Screen)=>{root.innerHTML=`<main class="game-frame">${header(active)}${body}<footer class="game-footer">ЭСТЕРИОН <i>✦</i> ПЕРВАЯ ГЛАВА · СОХРАНЕНИЕ В БРАУЗЕРЕ</footer></main>`;root.querySelectorAll<HTMLButtonElement>("[data-screen]").forEach(b=>b.onclick=()=>{screen=b.dataset.screen as Screen;render();});};
  function renderMap(){
   const mapPoints=[
-   [120,590],[275,455],[430,555],[585,390],[740,505],
-   [895,350],[1050,475],[1205,315],[1360,455],[1515,300],
-   [1670,435],[1825,275],[1980,420],[2135,270],[2290,430]
+   [120,340],[275,210],[430,320],[585,170],[740,300],
+   [895,160],[1050,310],[1205,160],[1360,300],[1515,160],
+   [1670,300],[1825,160],[1980,300],[2135,160],[2290,300]
   ];
   const revealedThrough=Math.min(NODES.length,save.unlockedNode+1);
   const nodes=NODES.slice(0,revealedThrough).map(n=>{
@@ -42,15 +42,15 @@ export function startGame(root:HTMLElement){
    <div class="map-viewport" id="map-viewport" aria-label="Прокручиваемая карта Эстериона">
     <div class="world-map map-canvas">
      <div class="map-region region-one"><span>ЗЕЛЁНЫЕ РАВНИНЫ</span></div><div class="map-region region-two"><span>ЗАБЫТЫЙ ЛЕС</span></div><div class="map-region region-three"><span>ДРЕВНИЕ РУИНЫ</span></div>
-     <svg class="map-landscape" viewBox="0 0 2400 760" preserveAspectRatio="none" aria-hidden="true">
+     <svg class="map-landscape" viewBox="0 0 2400 540" preserveAspectRatio="none" aria-hidden="true">
       <defs><pattern id="map-grain" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M0 34 38 4M-8 8 8-8" stroke="#e9d8a4" stroke-opacity=".08"/></pattern></defs>
-      <path d="M0 0H2400V760H0Z" fill="url(#map-grain)"/>
+      <path d="M0 0H2400V540H0Z" fill="url(#map-grain)"/>
       <path class="map-river" d="M-20 210Q280 310 430 185T850 210T1250 170T1660 230T2050 180T2420 250"/>
       <path class="map-hills" d="M0 640Q220 490 440 630T880 600T1320 620T1760 560T2200 610T2420 550V760H0Z"/>
       <g class="map-forest-art"><path d="m340 390 45-130 45 130Zm85 40 38-112 38 112Zm770-65 48-140 48 140Zm90 42 39-116 39 116Zm570-40 48-140 48 140Zm85 38 38-112 38 112Z"/></g>
       <g class="map-ruin-art"><path d="M1740 530V365q75-110 150 0v165m80 0V405h70v125m-325 0h430"/></g>
      </svg>
-     <svg class="route-line map-route" viewBox="0 0 2400 760" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/><path class="route-road" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/></svg>
+     <svg class="route-line map-route" viewBox="0 0 2400 540" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/><path class="route-road" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/></svg>
      <div class="map-nodes">${nodes}</div>
      <div class="fog-of-war" style="left:${fogLeft}px"><span>НЕИЗВЕДАННЫЕ ЗЕМЛИ</span><i>✦</i></div>
      <div class="map-canvas-caption">ЭСТЕРИОН · КАРТА ПЕРВОГО АКТА</div>
