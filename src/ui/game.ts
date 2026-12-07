@@ -36,7 +36,6 @@ export function startGame(root:HTMLElement){
   const [frontierX]=mapPoints[Math.max(0,revealedThrough-1)]!;
   const fogLeft= Math.min(2390,frontierX+105);
   const route=mapPoints.slice(0,revealedThrough).map(([x,y],i)=>`${i===0?"M":"L"} ${x} ${y+42}`).join(" ");
-  const regionLabel=node.index<=5?"ЗЕЛЁНЫЕ РАВНИНЫ":node.index<=10?"ЗАБЫТЫЙ ЛЕС":"ДРЕВНИЕ РУИНЫ";
   frame(`<section class="map-heading"><div><small>ПУТЕШЕСТВИЕ · АКТ I</small><h1>Путь через Эстерион</h1><p>Продвигайтесь по тракту. Неизведанные земли скрыты туманом войны.</p></div><div class="chapter-seal"><span>ГЛАВА</span><b>I</b><small>Начало пути</small></div></section>
   <section class="map-layout"><div class="map-explorer">
    <div class="map-viewport" id="map-viewport" aria-label="Прокручиваемая карта Эстериона">
@@ -50,7 +49,7 @@ export function startGame(root:HTMLElement){
       <g class="map-forest-art"><path d="m340 390 45-130 45 130Zm85 40 38-112 38 112Zm770-65 48-140 48 140Zm90 42 39-116 39 116Zm570-40 48-140 48 140Zm85 38 38-112 38 112Z"/></g>
       <g class="map-ruin-art"><path d="M1740 530V365q75-110 150 0v165m80 0V405h70v125m-325 0h430"/></g>
      </svg>
-     <svg class="route-line map-route" viewBox="0 0 2400 540" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/><path class="route-road" d="M120 632L275 497L430 597L585 432L740 547L895 392L1050 517L1205 357L1360 497L1515 342L1670 477L1825 317L1980 462L2135 312L2290 472"/></svg>
+     <svg class="route-line map-route" viewBox="0 0 2400 540" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="${route}"/><path class="route-road" d="${route}"/></svg>
      <div class="map-nodes">${nodes}</div>
      <div class="fog-of-war" style="left:${fogLeft}px"><span>НЕИЗВЕДАННЫЕ ЗЕМЛИ</span><i>✦</i></div>
      <div class="map-canvas-caption">ЭСТЕРИОН · КАРТА ПЕРВОГО АКТА</div>
