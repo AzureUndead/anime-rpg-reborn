@@ -12,6 +12,9 @@ export interface BattleState {
   defeated:number; initialHp:number; encounterId:string;
 }
 export type HeroAction = "attack"|"skill"|"rage";
+export const DEFAULT_CLASS_IDS:Record<HeroId,string>={warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"};
+let classIds:Record<HeroId,string>={...DEFAULT_CLASS_IDS};
+export function setBattleClasses(ids:Record<HeroId,string>){classIds={...DEFAULT_CLASS_IDS,...ids};}
 export type PotionKind = "healing"|"rage";
 export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string;portrait:string}[]=[
  {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Союзница получает защиту на 2 хода",hp:150,attack:24,defense:13,rage:"Боевой приказ: весь отряд получает щит",portrait:"aurelia"},
@@ -114,11 +117,48 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
  if(action==="attack"){
   if(target.side!=="enemies")throw new Error("Для атаки выберите врага");hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+8);
  }else if(action==="skill"){
-  if(heroId==="warrior"){if(target.side!=="heroes")throw new Error("Выберите союзницу для защиты");target.guardTurns=2;target.shield+=12;note(s,`${hero.name} прикрывает ${target.name}: защита действует 2 хода.`);}
-  if(heroId==="mage"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,hero.attack+12);if(target.alive){target.burnTurns=2;target.burnDamage=8;note(s,`${target.name} охвачен пламенем!`);}}
-  if(heroId==="healer"){if(target.side!=="heroes")throw new Error("Выберите союзницу");const healed=Math.min(38,target.maxHp-target.hp);target.hp+=healed;note(s,`${hero.name} восстанавливает ${target.name} ${healed} здоровья.`);}
-  if(heroId==="rogue"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*.65));if(target.alive){target.marked=true;note(s,target.name+" помечен: следующая атака по нему усилена.");}}
-  if(heroId==="beast"){if(target.side!=="enemies")throw new Error("Выберите врага");hit(s,hero,target,Math.floor(hero.attack*1.65));}
+  const classId=classIds[heroId]??"";
+  const enemies=allEnemies(s),team=alive(s,"heroes");
+  const enemyOnly=()=>{if(target.side!=="enemies")throw new Error("Выберите врага");};
+  const allyOnly=()=>{if(target.side!=="heroes")throw new Error("Выберите союзницу");};
+  const heal=(unit:Unit,amount:number)=>{const actual=Math.min(amount,unit.maxHp-unit.hp);unit.hp+=actual;unit.alive=unit.hp>0;return actual;};
+  const strike=(ratio:number,ignoreDefense=0)=>{enemyOnly();const defense=target.defense;target.defense=Math.max(0,defense-ignoreDefense);const dealt=hit(s,hero,target,Math.floor(hero.attack*ratio));target.defense=defense;return dealt;};
+  const burn=(unit:Unit,turns:number,damage:number)=>{unit.burnTurns=Math.max(unit.burnTurns,turns);unit.burnDamage=Math.max(unit.burnDamage,damage);};
+  const buffTeam=(ratio:number)=>team.forEach(u=>{u.attack=Math.round(u.attack*(1+ratio));});
+  switch(classId){
+   case "knight": allyOnly();strikeToAlly();break;
+   case "guardian": allyOnly();team.forEach(u=>{u.guardTurns=Math.max(u.guardTurns,2);u.shield+=18;});note(s,"Стена щитов защищает весь отряд.");break;
+   case "duelist": enemyOnly();hit(s,hero,target,Math.floor(hero.attack*.75));if(target.alive)hit(s,hero,target,Math.floor(hero.attack*.75));break;
+   case "paladin":{const dealt=strike(1.2);const wounded=team.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(wounded)heal(wounded,Math.floor(dealt*.4));break;}
+   case "commander": allyOnly();buffTeam(.15);note(s,"Боевой приказ усиливает атаку отряда.");break;
+   case "rune-knight":{const dealt=strike(.9);if(target.alive){target.attack=Math.floor(target.attack*.7);note(s,target.name+" ослаблен руной.");}break;}
+   case "pyromancer":strike(1.3);if(target.alive)burn(target,3,10);break;
+   case "cryomancer":strike(.85);if(target.alive){target.stunned=true;target.attack=Math.floor(target.attack*.8);}break;
+   case "thunderlord":enemyOnly();hit(s,hero,target,hero.attack);enemies.filter(e=>e.id!==target.id).forEach(e=>hit(s,hero,e,Math.floor(hero.attack*.6)));break;
+   case "arcanist":strike(1.6,Math.ceil(target.defense*.65));break;
+   case "spatial-mage":allyOnly();target.shield+=35;target.guardTurns=Math.max(target.guardTurns,1);break;
+   case "necromancer":{const dealt=strike(1);heal(hero,Math.floor(dealt*.5));break;}
+   case "priestess":allyOnly();heal(target,42);target.burnTurns=0;break;
+   case "druid":strike(.8);if(target.alive)burn(target,3,7);team.forEach(u=>heal(u,12));break;
+   case "purifier":allyOnly();team.forEach(u=>{u.burnTurns=0;u.stunned=false;heal(u,18);});break;
+   case "spirit-medium":allyOnly();team.forEach(u=>{u.shield+=22;});break;
+   case "bard":allyOnly();team.forEach(u=>heal(u,20));buffTeam(.12);break;
+   case "witch":strike(1.1);if(target.alive){burn(target,3,9);target.attack=Math.floor(target.attack*.8);}break;
+   case "sniper":strike(1.9);break;
+   case "trapper":strike(.7);if(target.alive)target.stunned=true;break;
+   case "assassin":{const ratio=target.hp/target.maxHp<.5?2.1:1.5;strike(ratio);break;}
+   case "poisoner":strike(.8);if(target.alive)burn(target,3,13);break;
+   case "saboteur":enemyOnly();target.shield=0;target.guardTurns=0;strike(.9);break;
+   case "tactician":enemyOnly();target.marked=true;team.forEach(u=>u.attack=Math.round(u.attack*1.1));break;
+   case "crusher":strike(1.8,Math.ceil(target.defense*.75));break;
+   case "flurry":enemyOnly();for(let i=0;i<3&&target.alive;i++)hit(s,hero,target,Math.floor(hero.attack*.65));break;
+   case "berserker":strike(1.2+Math.max(0,1-hero.hp/hero.maxHp)*.9);break;
+   case "executioner":strike(target.hp/target.maxHp<.3?2.8:1.4);break;
+   case "hunter":strike(1);if(target.alive)target.marked=true;break;
+   case "blood-fighter":{const dealt=strike(1.1);heal(hero,Math.floor(dealt*.35));break;}
+   default:throw new Error("Для выбранного подкласса ещё не настроено умение");
+  }
+  function strikeToAlly(){target.guardTurns=2;target.shield+=22;note(s,hero.name+" принимает стойку рыцаря и прикрывает "+target.name+".");}
   s.rage=Math.min(100,s.rage+6);
  }else{
   if(s.rage<100)throw new Error("Перец ярости ещё не заполнен");
@@ -154,7 +194,7 @@ export function enemyIntent(s:BattleState,enemy:Unit){
  if(enemy.role==="caster"){const target=enemy.chargeTargetId?alive(s,"heroes").find(h=>h.id===enemy.chargeTargetId):undefined;return enemy.chargeTurns>0?"Заряженный выстрел · "+(target?.name??"цель сменится")+" · опасно":"Прицеливание · следующий выстрел усилен";}
  const heroes=alive(s,"heroes");if(!heroes.length)return "Нет цели";
  const t=heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b);
- return enemy.role==="caster"?`Пробивающий выстрел · ${t.name}`:`Удар по ${t.name} · ~${Math.max(1,enemy.attack-t.defense)} урона`;
+ return `Удар по ${t.name} · ~${Math.max(1,enemy.attack-t.defense)} урона`;
 }
 export function battleStars(s:BattleState){
  const heroes=alive(s,"heroes");const ratio=heroes.reduce((n,h)=>n+h.hp,0)/Math.max(1,s.initialHp);

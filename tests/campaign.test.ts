@@ -25,3 +25,17 @@ describe("campaign progression and workshop",()=>{
  it("adds three later campaign encounters",()=>{expect(NODES.map(n=>n.id)).toContain("infected-grove");expect(NODES.map(n=>n.id)).toContain("ether-well");expect(NODES.map(n=>n.id)).toContain("boundary-gate");});
  it("clearing a route node unlocks the next one and grants resources once",()=>{const s=fresh();rewardNode(s,"forest-path",2);expect(s.unlockedNode).toBe(2);expect(s.coins).toBe(48);const ore=s.materials.ore;rewardNode(s,"forest-path",3);expect(s.materials.ore).toBe(ore);expect(s.bestStars["forest-path"]).toBe(3);});
 });
+
+describe("blueprint and equipment crafting",()=>{
+ it("requires purchasing a blueprint before crafting equipment",()=>{
+  const s=structuredClone(DEFAULT_SAVE);expect(()=>craft(s,"ether-staff")).toThrow("чертёж");
+  buyBlueprint(s,"ether-staff");expect(s.blueprints).toContain("ether-staff");
+  craft(s,"ether-staff");expect(s.inventory).toContain("ether-staff");expect(s.gearStars["ether-staff"]).toBe(1);
+ });
+ it("upgrades crafted gear by spending the original recipe materials and caps at three stars",()=>{
+  const s=structuredClone(DEFAULT_SAVE);s.blueprints.push("bronze-sword");craft(s,"bronze-sword");upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(2);upgradeGear(s,"bronze-sword");expect(s.gearStars["bronze-sword"]).toBe(3);expect(()=>upgradeGear(s,"bronze-sword")).toThrow("максимальный");
+ });
+ it("rejects blueprint purchases when coins are insufficient",()=>{
+  const s=structuredClone(DEFAULT_SAVE);s.coins=0;expect(()=>buyBlueprint(s,"tiger-claws")).toThrow("монет");
+ });
+});

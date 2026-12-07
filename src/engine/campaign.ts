@@ -1,11 +1,11 @@
 import type {HeroId} from "./battle";
-export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number}
+export interface Gear {id:string;name:string;slot:"weapon"|"offhand";heroineId?:HeroId;attack?:number;health?:number;defense?:number;ore:number;wood:number;herbs:number;blueprintCost:number}
 export interface GameSave {
- version:number;unlockedNode:number;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
+ version:number;unlockedNode:number;blueprints:string[];gearStars:Record<string,number>;clearedNodes:string[];coins:number;materials:{ore:number;wood:number;herbs:number};
  potions:number;party:HeroId[];subclasses:Record<HeroId,string>;gear:Record<HeroId,{weapon:string|null;offhand:string|null}>;
  inventory:string[];bestStars:Record<string,number>;
 }
-export const DEFAULT_SAVE:GameSave={version:1,unlockedNode:1,clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"mage",healer:"priestess",rogue:"trickster",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
+export const DEFAULT_SAVE:GameSave={version:2,unlockedNode:1,blueprints:["bronze-sword","oak-buckler"],gearStars:{},clearedNodes:[],coins:30,materials:{ore:12,wood:10,herbs:8},potions:2,party:["warrior","mage","healer"],subclasses:{warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"},gear:{warrior:{weapon:null,offhand:null},mage:{weapon:null,offhand:null},healer:{weapon:null,offhand:null},rogue:{weapon:null,offhand:null},beast:{weapon:null,offhand:null}},inventory:[],bestStars:{}};
 export const NODES=[
  {id:"forest-path",index:1,name:"Лесная тропа",area:"Зелёные равнины",kind:"Сражение",description:"Порчёные звери появились у старого тракта.",reward:"Руда ×3 · Древесина ×2",encounter:"forest-path"},
  {id:"mossy-bridge",index:2,name:"Мшистый мост",area:"Забытый лес",kind:"Битва с волнами",description:"Шаман собирает заражённых существ у переправы.",reward:"Руда ×4 · Травы ×3",encounter:"mossy-bridge"},
@@ -15,26 +15,35 @@ export const NODES=[
  {id:"ether-well",index:6,name:"Эфирный колодец",area:"Старые руины",kind:"Серия сражений",description:"Два заклинателя охраняют источник, пока стражи восстанавливают их защиту.",reward:"Руда ×8 · Древесина ×5",encounter:"ether-well"},
  {id:"boundary-gate",index:7,name:"Застава Предела",area:"Северный тракт",kind:"Босс",description:"Послушники удерживают проход, пока древний страж накапливает силу.",reward:"Редкий эфирный материал",encounter:"boundary-gate"}
 ] as const;
-export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string}[]> = {
- warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы"],["guardian","Страж","Щиты и прикрытие всего отряда"],["samurai","Самурай","Серия быстрых ударов"],["paladin","Паладин","Защита и восстановление"],["avenger","Мститель","Сильнее при низком здоровье"],["stone-guard","Каменный страж","Тяжёлая броня и стойкость"]].map(([id,name,description])=>({id,name,description})),
- mage:[["mage","Маг","Стихийный урон по области"],["thunderbird","Громовержец","Молнии и ответный урон"],["rainbird","Дождевик","Ослабление и очищение"],["wizard","Волшебник","Цепные заклинания"],["illusionist","Иллюзионист","Точечный магический урон"],["stormcaller","Призыватель бури","Усиление урона по группе"]].map(([id,name,description])=>({id,name,description})),
- healer:[["priestess","Жрица","Сильное лечение"],["druid","Друид","Лечение и природные эффекты"],["princess","Принцесса","Защитные благословения"],["bard","Бард","Поддержка и усиление"],["cleric","Попадья","Снятие негативных эффектов"],["witch","Ведьма","Яды и проклятия"]].map(([id,name,description])=>({id,name,description})),
- rogue:[["trickster","Ловкач","Хитрость и снятие усилений"],["rogue","Жулик","Метки и точечный урон"],["spy","Шпион","Контроль и ослабление"],["marksman","Стрелок","Сильная дальняя атака"],["treasure-hunter","Свинопыт","Награды и добыча"],["hunter","Охотник","Охота на отмеченную цель"]].map(([id,name,description])=>({id,name,description})),
- beast:[["berserker","Берсерк","Урон и натиск"],["raider","Рейдер","Серия атак"],["breaker","Сокрушитель","Пробивание защиты"],["warden","Хранитель","Выживание в затяжном бою"],["duelist","Дуэлянт","Усиление против одной цели"],["predator","Хищник","Добивание ослабленных врагов"]].map(([id,name,description])=>({id,name,description}))
+export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string;skillName:string;skillText:string}[]> = {
+ warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы","Вызов рыцаря","Прикрывает союзницу щитом и провоцирует"],["guardian","Страж","Щиты и прикрытие всего отряда","Стена щитов","Щиты и снижение урона всему отряду"],["duelist","Дуэлянт","Контратаки и серия ударов","Контрудар","Два быстрых удара по одной цели"],["paladin","Паладин","Защита и восстановление","Клятва света","Урон и лечение самой раненой союзницы"],["commander","Командир","Усиление боевого духа отряда","Боевой приказ","Усиливает атаку всей команды"],["rune-knight","Рыцарь рун","Ослабление противника рунами","Рунная печать","Снижает атаку цели"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText})),
+ mage:[["pyromancer","Пиромант","Огонь и урон со временем","Пылающий шар","Сильный удар и горение"],["cryomancer","Криомант","Заморозка и контроль","Ледяные оковы","Урон и оглушение"],["thunderlord","Повелитель молний","Цепные удары по группе","Цепная молния","Удар по цели и остальным врагам"],["arcanist","Арканист","Пробивающая магия","Арканный импульс","Мощный удар сквозь защиту"],["spatial-mage","Пространственный маг","Защитные пространственные барьеры","Сдвиг пространства","Сильный щит союзнице"],["necromancer","Некромант","Похищение жизненной силы","Похищение жизни","Урон и лечение за счёт врага"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText})),
+ healer:[["priestess","Жрица","Сильное лечение","Божественное исцеление","Лечит союзницу и снимает горение"],["druid","Друид","Природный урон и групповое лечение","Терновая лоза","Урон со временем и лечение команды"],["purifier","Очищающая","Снятие негативных эффектов","Очищение","Лечит и очищает весь отряд"],["spirit-medium","Медиум духов","Общие защитные барьеры","Духовная связь","Щит всему отряду"],["bard","Бард","Музыка и усиление союзниц","Гармония арфы","Лечит и усиливает отряд"],["witch","Ведьма","Яды и проклятия","Порча","Урон, яд и ослабление врага"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText})),
+ rogue:[["sniper","Снайпер","Точный мощный выстрел из лука","Прицельный выстрел","Сильнейшая одиночная атака"],["trapper","Ловушечница","Капканы и контроль","Капкан","Урон и оглушение цели"],["assassin","Убийца","Добивание раненых целей","Удар из тени","Особенно силён по раненым врагам"],["poisoner","Отравительница","Яды и постепенный урон","Ядовитая игла","Сильный яд на несколько ходов"],["saboteur","Диверсант","Срыв защиты и усилений","Диверсия","Снимает щит и защиту врага"],["tactician","Тактик","Подготовка команды к фокусу","Тактическая метка","Помечает врага и усиливает команду"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText})),
+ beast:[["crusher","Сокрушительница","Пробивание тяжёлой брони","Сокрушительный удар","Мощный удар сквозь защиту"],["flurry","Шквал","Много быстрых ударов","Шквал когтей","Три удара по одной цели"],["berserker","Берсерк","Ярость при потере здоровья","Ярость крови","Сила зависит от потерянного здоровья"],["executioner","Палач","Казнь ослабленных врагов","Казнь","Добивающий удар по слабой цели"],["hunter","Охотница","Пометка и преследование","Звериная охота","Метка для усиленной следующей атаки"],["blood-fighter","Кровавая бойчиха","Вампиризм и натиск","Кровавый азарт","Лечится от нанесённого урона"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText}))
 };
 export const GEAR:Gear[]=[
- {id:"bronze-sword",name:"Клинок Аурелии",slot:"weapon",heroineId:"warrior",attack:5},
- {id:"ether-staff",name:"Эфирный жезл Миры",slot:"weapon",heroineId:"mage",attack:8},
- {id:"healing-staff",name:"Посох Селены",slot:"weapon",heroineId:"healer",attack:5},
- {id:"hunter-bow",name:"Лук Лианны",slot:"weapon",heroineId:"rogue",attack:7},
- {id:"tiger-claws",name:"Боевые когти Тигрицы",slot:"weapon",heroineId:"beast",attack:9},
- {id:"oak-buckler",name:"Дубовый щит",slot:"offhand",health:18,defense:2},
- {id:"iron-charm",name:"Железный оберег",slot:"offhand",health:12,defense:4}
+ {id:"bronze-sword",name:"Клинок Аурелии",slot:"weapon",heroineId:"warrior",attack:5,ore:8,wood:3,herbs:0,blueprintCost:12},
+ {id:"ether-staff",name:"Эфирный жезл Миры",slot:"weapon",heroineId:"mage",attack:8,ore:5,wood:5,herbs:2,blueprintCost:16},
+ {id:"healing-staff",name:"Посох Селены",slot:"weapon",heroineId:"healer",attack:5,ore:6,wood:4,herbs:3,blueprintCost:15},
+ {id:"hunter-bow",name:"Лук Лианны",slot:"weapon",heroineId:"rogue",attack:7,ore:4,wood:7,herbs:0,blueprintCost:14},
+ {id:"tiger-claws",name:"Боевые когти Тигрицы",slot:"weapon",heroineId:"beast",attack:9,ore:9,wood:2,herbs:0,blueprintCost:18},
+ {id:"oak-buckler",name:"Дубовый щит",slot:"offhand",health:18,defense:2,ore:4,wood:5,herbs:0,blueprintCost:10},
+ {id:"iron-charm",name:"Железный оберег",slot:"offhand",health:12,defense:4,ore:7,wood:1,herbs:1,blueprintCost:14},
+ {id:"herbal-talisman",name:"Травяной талисман",slot:"offhand",health:22,defense:1,ore:2,wood:1,herbs:6,blueprintCost:13},
+ {id:"rune-pendant",name:"Рунный кулон",slot:"offhand",health:10,defense:6,ore:8,wood:0,herbs:2,blueprintCost:20},
+ {id:"hunter-cloak",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17}
 ];
+export const BLUEPRINT_SHOP=GEAR.map(g=>({id:g.id,name:g.name,cost:g.blueprintCost}));
 export function loadSave():GameSave{
- try{const raw=localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);const parsed=JSON.parse(raw) as GameSave;if(parsed.version!==1) return structuredClone(DEFAULT_SAVE);return {...structuredClone(DEFAULT_SAVE),...parsed,materials:{...DEFAULT_SAVE.materials,...parsed.materials},gear:{...DEFAULT_SAVE.gear,...parsed.gear}};}catch{return structuredClone(DEFAULT_SAVE);}
+ try{
+  const raw=localStorage.getItem("esterion-save-v2")??localStorage.getItem("esterion-save-v1");if(!raw)return structuredClone(DEFAULT_SAVE);
+  const old=JSON.parse(raw) as Partial<GameSave>;const save={...structuredClone(DEFAULT_SAVE),...old,version:2,blueprints:[...new Set([...(old.blueprints??[]),...(old.version===1?["bronze-sword","oak-buckler"]:[])])],gearStars:{...DEFAULT_SAVE.gearStars,...old.gearStars},materials:{...DEFAULT_SAVE.materials,...old.materials},gear:{...DEFAULT_SAVE.gear,...old.gear},subclasses:{...DEFAULT_SAVE.subclasses,...old.subclasses},bestStars:{...DEFAULT_SAVE.bestStars,...old.bestStars}};
+  save.inventory=Array.isArray(old.inventory)?old.inventory.filter(id=>GEAR.some(g=>g.id===id)):[];
+  save.blueprints=save.blueprints.filter(id=>GEAR.some(g=>g.id===id));return save;
+ }catch{return structuredClone(DEFAULT_SAVE);}
 }
-export function saveGame(save:GameSave){localStorage.setItem("esterion-save-v1",JSON.stringify(save));}
+export function saveGame(save:GameSave){save.version=2;localStorage.setItem("esterion-save-v2",JSON.stringify(save));}
 export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
  if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);return;}
@@ -44,20 +53,26 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
  save.potions+=1;
 }
+export function buyBlueprint(save:GameSave,blueprintId:string){
+ const item=GEAR.find(g=>g.id===blueprintId);if(!item)throw new Error("Чертёж не найден");
+ if(save.blueprints.includes(blueprintId))throw new Error("Чертёж уже изучен");
+ if(save.coins<item.blueprintCost)throw new Error("Недостаточно монет для чертежа");
+ save.coins-=item.blueprintCost;save.blueprints.push(blueprintId);
+}
 export function craft(save:GameSave,recipe:string){
- const weaponRecipes:Record<string,{ore:number;wood:number}>={
-  "bronze-sword":{ore:8,wood:3},"ether-staff":{ore:5,wood:5},
-  "healing-staff":{ore:6,wood:4},"hunter-bow":{ore:4,wood:7},"tiger-claws":{ore:9,wood:2}
- };
- const weaponCost=weaponRecipes[recipe];
- if(weaponCost){
-  if(save.inventory.includes(recipe))throw new Error("Это оружие уже создано");
-  if(save.materials.ore<weaponCost.ore||save.materials.wood<weaponCost.wood)throw new Error("Недостаточно материалов");
-  save.materials.ore-=weaponCost.ore;save.materials.wood-=weaponCost.wood;save.inventory.push(recipe);
- }
- else if(recipe==="oak-buckler"){if(save.inventory.includes(recipe))throw new Error("Этот предмет уже создан");if(save.materials.ore<4||save.materials.wood<5)throw new Error("Недостаточно материалов");save.materials.ore-=4;save.materials.wood-=5;save.inventory.push("oak-buckler");}
- else if(recipe==="healing-potion"){if(save.materials.herbs<4)throw new Error("Недостаточно трав");save.materials.herbs-=4;save.potions+=2;}
- else throw new Error("Неизвестный рецепт");
+ if(recipe==="healing-potion"){if(save.materials.herbs<4)throw new Error("Недостаточно трав");save.materials.herbs-=4;save.potions+=2;return;}
+ const item=GEAR.find(g=>g.id===recipe);if(!item)throw new Error("Неизвестный рецепт");
+ if(!save.blueprints.includes(recipe))throw new Error("Сначала изучите чертёж в лавке мастера");
+ if(save.inventory.includes(recipe))throw new Error("Предмет уже создан — его можно улучшить");
+ if(save.materials.ore<item.ore||save.materials.wood<item.wood||save.materials.herbs<item.herbs)throw new Error("Недостаточно материалов");
+ save.materials.ore-=item.ore;save.materials.wood-=item.wood;save.materials.herbs-=item.herbs;save.inventory.push(recipe);save.gearStars[recipe]=1;
+}
+export function upgradeGear(save:GameSave,gearId:string){
+ const item=GEAR.find(g=>g.id===gearId);if(!item||!save.inventory.includes(gearId))throw new Error("Сначала создайте предмет");
+ const stars=save.gearStars[gearId]??1;if(stars>=3)throw new Error("Достигнут максимальный уровень улучшения");
+ const multiplier=stars;const ore=item.ore*multiplier,wood=item.wood*multiplier,herbs=item.herbs*multiplier;
+ if(save.materials.ore<ore||save.materials.wood<wood||save.materials.herbs<herbs)throw new Error("Недостаточно материалов для улучшения");
+ save.materials.ore-=ore;save.materials.wood-=wood;save.materials.herbs-=herbs;save.gearStars[gearId]=stars+1;
 }
 export function equip(save:GameSave,hero:HeroId,gearId:string){
  const item=GEAR.find(g=>g.id===gearId);if(!item||!save.inventory.includes(gearId))throw new Error("Предмет недоступен");
