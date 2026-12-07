@@ -49,3 +49,60 @@
 .shop-bottom>span{font-size:9px;color:#9e909a}
 @media(max-width:850px){.shop-layout{grid-template-columns:1fr}.shop-art-panel{min-height:210px}.shop-art-panel .geo-sigil{width:90px;height:90px}}
 @media(max-width:560px){.shop-item{align-items:flex-start;flex-wrap:wrap}.shop-item-copy{min-width:calc(100% - 78px)}.shop-item>button{margin-left:71px}.shop-stock-head{align-items:flex-start;gap:8px}.shop-bottom{align-items:flex-start;gap:10px;flex-direction:column}}
+
+/* Chapter 1 visual pass: layered metalwork, geometric insignia and battlefield atmosphere. */
+.hero-manage-card{position:relative;isolation:isolate;overflow:hidden;border:1px solid #8e7158;background:linear-gradient(145deg,#302535 0%,#211b29 55%,#191720 100%);box-shadow:inset 0 1px #e6c99422,0 12px 30px #0005}
+.hero-manage-card:before{content:"";position:absolute;inset:7px;border:1px solid #d5b27b35;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));pointer-events:none;z-index:-1}
+.hero-manage-card:after{content:"";position:absolute;width:190px;height:190px;right:-86px;top:-92px;border:1px solid #c9a46c24;transform:rotate(45deg);box-shadow:0 0 0 14px #c9a46c08,0 0 0 28px #c9a46c06;pointer-events:none;z-index:-1}
+.hero-card-ornament{position:absolute;right:13px;top:13px;opacity:.16;pointer-events:none}
+.hero-card-ornament .geo-sigil{width:88px;height:88px}
+.hero-card-ribbon{display:flex;align-items:center;gap:8px;color:#c5a77f;font-size:7px;letter-spacing:.2em;font-weight:800;margin:8px 0 12px}
+.hero-card-ribbon i{font-style:normal;color:#e5c88f}
+.manage-portrait{position:relative;filter:drop-shadow(0 9px 14px #0008)}
+.manage-portrait:after{content:"";position:absolute;inset:5px;border:1px solid #e0c18c88;pointer-events:none}
+.hero-manage-card select,.gear-selects select{border:1px solid #80664f;background:linear-gradient(180deg,#342938,#211b29);border-radius:8px;color:#f1e4d3;padding:10px 12px;outline:none}
+.hero-manage-card select:focus,.gear-selects select:focus{border-color:#e4c58e;box-shadow:0 0 0 3px #d9b47722}
+.subclass-portrait{border:1px solid #68515b;background:#211b29;transition:transform .18s,border-color .18s,box-shadow .18s}
+.subclass-portrait:hover{transform:translateY(-3px);border-color:#d7b77f}
+.subclass-portrait.selected{border-color:#e6c58d;box-shadow:0 0 0 2px #e6c58d33,0 5px 16px #0005}
+.battle-scene{isolation:isolate;overflow:hidden;border:1px solid #8e745c;box-shadow:inset 0 0 0 5px #17131d88,inset 0 0 50px #080b14aa,0 14px 30px #0005}
+.scene-sky{background:radial-gradient(ellipse at 50% 20%,#c6a66b35,transparent 35%),linear-gradient(180deg,#22273a 0%,#444052 56%,#655247 100%)}
+.scene-moon{position:absolute;width:92px;height:92px;right:12%;top:38px;border-radius:50%;border:1px solid #f0d7a866;background:radial-gradient(circle at 38% 36%,#f0d7a9aa,#b58a6755 58%,transparent 72%);box-shadow:0 0 45px #dfbd7b44,0 0 0 12px #dfbd7b0b}
+.scene-star{position:absolute;width:5px;height:5px;background:#f2d9a1;transform:rotate(45deg);box-shadow:0 0 12px #f4d9a1}
+.star-a{left:16%;top:27%}.star-b{left:48%;top:17%;width:3px;height:3px}.star-c{right:28%;top:43%;width:3px;height:3px}
+.scene-ruins{background:linear-gradient(180deg,transparent,#16192344);opacity:1}
+.scene-ruins svg{position:absolute;inset:auto 0 0;width:100%;height:100%;fill:#1b2028;stroke:#9c80604a;stroke-width:2}
+.scene-ground{background:linear-gradient(180deg,#3b4039,#202a2a 76%,#171d22);border-top:1px solid #c2a16b55}
+.ground-rune{position:absolute;width:280px;height:90px;left:50%;bottom:8px;transform:translateX(-50%);border:1px solid #d6b77c55;border-radius:50%;box-shadow:0 0 0 10px #d6b77c0b,0 0 0 22px #d6b77c08,inset 0 0 25px #d6b77c12}
+.ground-rune:before,.ground-rune:after{content:"";position:absolute;inset:16px 70px;border:1px solid #d6b77c55;transform:rotate(45deg)}
+.ground-rune:after{transform:rotate(-45deg)}
+.enemy-token{display:grid;place-items:center;background:radial-gradient(circle,#69513e,#27232b 72%);border:1px solid #b39366;box-shadow:inset 0 0 0 4px #17131d88,0 5px 12px #0006;position:relative}
+.enemy-token:after{content:"";position:absolute;inset:5px;border:1px solid #d9bd8955;transform:rotate(45deg);pointer-events:none}
+.enemy-token svg{width:54px;height:54px;fill:#d7b77f;stroke:#f2d7a2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #d7b77f55)}
+.enemy-token.caster svg{fill:#9db6a0;stroke:#d1e2b9}
+.enemy-token.support svg{fill:#c7a6ce;stroke:#ead0ef}
+.enemy-token.bruiser svg{fill:#d09a72;stroke:#f0c39a}
+.battle-unit{transition:transform .18s,filter .18s,border-color .18s;backdrop-filter:blur(3px)}
+.enemy-unit:hover,.heroine-unit:hover{transform:translateY(-4px);filter:brightness(1.13)}
+.battle-unit.target{border-color:#f1d18f;box-shadow:0 0 0 2px #f1d18f44,0 0 24px #d9a65a55}
+.unit-health{height:7px;border:1px solid #17131d;background:#17131d;border-radius:20px;overflow:hidden}
+.unit-health i{display:block;height:100%;background:linear-gradient(90deg,#9d493f,#e58d69);box-shadow:0 0 8px #e58d6955}
+.heroine-unit .unit-health i{background:linear-gradient(90deg,#56866b,#a9d18c)}
+.battle-command,.battle-journal,.materials-panel,.inventory-panel{border:1px solid #80664f;box-shadow:inset 0 1px #f2d8a31c,0 10px 24px #0003;position:relative}
+.battle-command:before,.battle-journal:before,.materials-panel:before,.inventory-panel:before{content:"";position:absolute;inset:6px;border:1px solid #d6b77c24;pointer-events:none}
+.combat-action{background:linear-gradient(145deg,#3b2d3e,#241e2c);border:1px solid #725a58;box-shadow:inset 0 1px #ffffff12,0 4px 10px #0003;transition:transform .16s,border-color .16s,background .16s}
+.combat-action:hover:not(:disabled){transform:translateY(-3px);border-color:#d5b27b;background:linear-gradient(145deg,#59404a,#302435)}
+.combat-action.selected{border-color:#e4c58e;box-shadow:0 0 0 2px #e4c58e30,inset 0 0 20px #d7b77f18}
+.rage-meter{background:#211b29;border:1px solid #745b55;padding:10px 12px;border-radius:10px}
+.rage-bar{height:9px;border:1px solid #15121a;background:#15121a;border-radius:10px;overflow:hidden}
+.rage-bar i{display:block;height:100%;background:linear-gradient(90deg,#9b533b,#e8b65e,#f6df91);box-shadow:0 0 12px #e7b45b88}
+.battle-journal p{border-left:2px solid #987653;padding-left:9px}
+.battle-journal p.new{border-color:#e7c58c;color:#f3dfb9}
+.recipe-icon,.shop-item-art{box-shadow:inset 0 0 0 4px #17131d88,0 5px 12px #0005}
+.recipe-list article{border-bottom:1px solid #5b4853;padding:12px 8px;transition:background .16s}
+.recipe-list article:hover{background:#ffffff07}
+.material-grid>div{position:relative;border:1px solid #6c5653;background:linear-gradient(145deg,#382c3b,#211b29);box-shadow:inset 0 1px #ffffff12}
+.material-grid>div:after{content:"";position:absolute;right:7px;top:7px;width:9px;height:9px;border:1px solid #c9a46c66;transform:rotate(45deg)}
+.gold-button{box-shadow:0 4px 14px #c69b5a22,inset 0 1px #fff7}
+.gold-button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px)}
+@media(max-width:720px){.hero-card-ornament{right:3px;top:3px}.hero-card-ornament .geo-sigil{width:60px;height:60px}.battle-scene{min-height:420px}.scene-moon{width:58px;height:58px;right:8%;top:26px}.ground-rune{width:170px;height:56px}}
