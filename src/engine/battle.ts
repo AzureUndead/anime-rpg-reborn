@@ -25,8 +25,9 @@ export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:stri
 ];
 export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
  "forest-path":{waves:[[
-  {id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"},
-  {id:"shaman",name:"Лесной шаман",hp:86,attack:14,defense:3,role:"support"}
+  {id:"wolf",name:"Порченый волк",hp:108,attack:21,defense:5,role:"bruiser"},
+  {id:"shaman",name:"Лесной шаман",hp:92,attack:13,defense:3,role:"support"},
+  {id:"rootling",name:"Корневой паразит",hp:76,attack:14,defense:2,role:"caster"}
  ]]},
  "mossy-bridge":{waves:[
   [{id:"wolf",name:"Порченый волк",hp:105,attack:17,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:11,defense:2,role:"caster"}],
@@ -134,7 +135,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
    case "paladin":{const dealt=strike(1.2);const wounded=team.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(wounded)heal(wounded,Math.floor(dealt*.4));break;}
    case "commander": allyOnly();buffTeam(.15);note(s,"Боевой приказ усиливает атаку отряда.");break;
    case "rune-knight":{strike(.9);if(target.alive){target.attack=Math.floor(target.attack*.7);note(s,target.name+" ослаблен руной.");}break;}
-   case "pyromancer":strike(1.3);if(target.alive)burn(target,3,10);break;
+   case "pyromancer":strike(1.3);if(target.alive){burn(target,3,10);note(s,`${target.name} охвачен пламенем: 10 урона в конце хода врагов.`);}break;
    case "cryomancer":strike(.85);if(target.alive){target.stunned=true;target.attack=Math.floor(target.attack*.8);}break;
    case "thunderlord":enemyOnly();hit(s,hero,target,hero.attack);enemies.filter(e=>e.id!==target.id).forEach(e=>hit(s,hero,e,Math.floor(hero.attack*.6)));break;
    case "arcanist":strike(1.6,Math.ceil(target.defense*.65));break;

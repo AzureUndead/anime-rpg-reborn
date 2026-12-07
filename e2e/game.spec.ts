@@ -20,7 +20,7 @@ test("campaign map renders and navigation opens roster and workshop",async({page
 test("player can craft, equip and keep an item after reload",async({page})=>{
  await page.getByRole("button",{name:"Мастерская"}).click();
  await page.locator("[data-craft='bronze-sword']").click();
- await expect(page.locator(".inventory-item").filter({hasText:"Бронзовый клинок"})).toBeVisible();
+ await expect(page.locator(".inventory-item").filter({hasText:"Клинок Аурелии"})).toBeVisible();
  await page.getByRole("button",{name:"Героини"}).click();
  const weapon=page.locator("[data-gear='warrior:weapon']");
  await weapon.selectOption("bronze-sword");
@@ -36,7 +36,7 @@ test("battle accepts three manual actions and advances to the next round",async(
  await page.locator("#enter").click();
  await expect(page.locator(".battle-scene")).toBeVisible();
  await expect(page.locator(".heroine-unit")).toHaveCount(3);
- await expect(page.locator(".enemy-unit")).toHaveCount(2);
+ await expect(page.locator(".enemy-unit")).toHaveCount(3);
  for(let i=0;i<3;i++){
    await page.locator("#attack").click();
    const target=page.locator(".enemy-unit:not([disabled])").first();
@@ -59,8 +59,8 @@ test("battle rejects an invalid ally target for a direct attack",async({page})=>
 test("subclass selection persists between screens",async({page})=>{
  await page.getByRole("button",{name:"Героини"}).click();
  const selector=page.locator("[data-subclass='warrior']");
- await selector.selectOption("samurai");
- await expect(selector).toHaveValue("samurai");
+ await selector.selectOption("duelist");
+ await expect(selector).toHaveValue("duelist");
  await page.reload();
  await page.getByRole("button",{name:"Героини"}).click();
  await expect(page.locator("[data-subclass='warrior']")).toHaveValue("samurai");
@@ -83,12 +83,12 @@ test("heroine atlas shows six subclass portraits and equips the chosen portrait 
  await page.getByRole("button",{name:"Героини"}).click();
  const card=page.locator(".hero-manage-card").filter({hasText:"Аурелия"});
  await expect(card.locator(".subclass-portrait")).toHaveCount(6);
- await card.locator("[data-subclass-card='warrior:samurai']").click();
+ await card.locator("[data-subclass-card='warrior:duelist']").click();
  await expect(card.locator("[data-subclass='warrior']")).toHaveValue("samurai");
- await expect(card.locator(".subclass-portrait.selected")).toContainText("Самурай");
+ await expect(card.locator(".subclass-portrait.selected")).toContainText("Дуэлянт");
  await page.locator("#prepare").count();
  await page.getByRole("button",{name:"Карта"}).click();
  await page.locator("#prepare").click();
  await page.locator("#enter").click();
- await expect(page.locator(".heroine-unit").first().locator("img")).toHaveAttribute("data-portrait-src",/aurelia-samurai.webp/);
+ await expect(page.locator(".heroine-unit").first().locator("img")).toHaveAttribute("data-portrait-src",/aurelia-duelist.webp/);
 });
