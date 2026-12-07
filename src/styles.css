@@ -198,3 +198,14 @@
 .hero-manage-card{align-items:flex-start}
 .manage-info{position:relative;z-index:1}
 @media(max-width:720px){.formation-tray>div{grid-template-columns:1fr}.gear-arsenal{flex-wrap:wrap}.hero-management{grid-template-columns:1fr}}
+
+/* Ensure atlas coordinates win over legacy four-node positioning. */
+.map-node.map-node-1{left:4%;bottom:17%;top:auto;right:auto}
+.map-node.map-node-2{left:25%;top:46%;bottom:auto;right:auto}
+.map-node.map-node-3{left:43%;top:18%;bottom:auto;right:auto}
+.map-node.map-node-4{right:20%;top:8%;left:auto;bottom:auto}
+.map-node.map-node-5{left:53%;bottom:12%;top:auto;right:auto}
+.map-node.map-node-6{right:5%;top:48%;left:auto;bottom:auto}
+.map-node.map-node-7{right:3%;top:16%;left:auto;bottom:auto}
+@media(max-width:900px){.map-node.map-node-1{left:4%;bottom:17%;top:auto}.map-node.map-node-2{left:25%;top:46%}.map-node.map-node-3{left:43%;top:18%}.map-node.map-node-4{right:16%;top:10%}.map-node.map-node-5{left:53%;bottom:12%;top:auto}.map-node.map-node-6{right:5%;top:48%}.map-node.map-node-7{right:2%;top:30%}}
+@media(max-width:560px){.map-node.map-node-1{left:2%;bottom:13%;top:auto}.map-node.map-node-2{left:20%;top:48%}.map-node.map-node-3{left:39%;top:23%}.map-node.map-node-4{right:20%;top:8%}.map-node.map-node-5{left:45%;bottom:10%;top:auto}.map-node.map-node-6{right:2%;top:48%}.map-node.map-node-7{right:2%;top:20%}}
