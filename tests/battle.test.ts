@@ -44,7 +44,7 @@ describe("playable battle loop",()=>{
  it("pyromancer applies burn and burn ticks at enemy phase",()=>{setBattleClasses({...DEFAULT_CLASS_IDS,mage:"pyromancer"});const s=createBattle(["mage","warrior","healer"]);act(s,"mage","skill","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(3);act(s,"warrior","attack","wolf");act(s,"healer","attack","wolf");expect(s.units.find(x=>x.id==="wolf")!.burnTurns).toBe(2);});
  it("rage is shared and can only be used when full",()=>{const s=createBattle(["mage","warrior","healer"]);expect(()=>act(s,"mage","rage","wolf")).toThrow();s.rage=100;act(s,"mage","rage","wolf");expect(s.rage).toBe(0);});
  it("adds rage once per basic attack, not once per internal damage calculation",()=>{const s=createBattle(["warrior","mage","healer"]);act(s,"warrior","attack","wolf");expect(s.rage).toBe(8);});
- it("marks the battle as victory when enemies are defeated",()=>{const s=createBattle(["beast","mage","healer"]);const wolf=s.units.find(x=>x.id==="wolf")!;const shaman=s.units.find(x=>x.id==="shaman")!;wolf.hp=1;shaman.hp=1;act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");expect(s.phase).toBe("victory");});
+ it("marks the battle as victory when enemies are defeated",()=>{const s=createBattle(["beast","mage","healer"]);const wolf=s.units.find(x=>x.id==="wolf")!;const shaman=s.units.find(x=>x.id==="shaman")!;const rootling=s.units.find(x=>x.id==="rootling")!;wolf.hp=1;shaman.hp=1;rootling.hp=1;act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");act(s,"healer","attack","rootling");expect(s.phase).toBe("victory");});
 });
 
 describe("Angry Birds Epic-style encounter loop",()=>{
@@ -69,8 +69,8 @@ describe("Angry Birds Epic-style encounter loop",()=>{
   act(s,"mage","rage","wolf");expect(s.rage).toBe(0);
  });
  it("awards a three-star result for a fast clean win",()=>{
-  const s=createBattle(["beast","mage","healer"]);s.units.find(u=>u.id==="wolf")!.hp=1;s.units.find(u=>u.id==="shaman")!.hp=1;
-  act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");
+  const s=createBattle(["beast","mage","healer"]);s.units.find(u=>u.id==="wolf")!.hp=1;s.units.find(u=>u.id==="shaman")!.hp=1;s.units.find(u=>u.id==="rootling")!.hp=1;
+  act(s,"beast","attack","wolf");act(s,"mage","attack","shaman");act(s,"healer","attack","rootling");
   expect(s.phase).toBe("victory");expect(battleStars(s)).toBe(3);
  });
 });

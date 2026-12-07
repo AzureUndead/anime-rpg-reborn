@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e",
+    "simulate:battles": "vitest run tests/battle-simulation.test.ts"
   },
   "dependencies": {
     "pixi.js": "^8.6.6"

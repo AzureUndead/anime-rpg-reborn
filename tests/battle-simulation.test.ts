@@ -1,0 +1,52 @@
+import {describe,expect,it} from "vitest";
+import {act,createBattle,currentHero,setBattleClasses,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
+import {NODES} from "../src/engine/campaign";
+
+type Result={node:string;strategy:string;phase:string;turns:number;remainingHp:number;maxHp:number;defeated:number;waves:number};
+const PARTY:HeroId[]=["warrior","mage","healer"];
+function chooseEnemy(s:BattleState){
+ const enemies=s.units.filter(u=>u.side==="enemies"&&u.alive);
+ return enemies.sort((a,b)=>{
+  const priority=(u:typeof a)=>u.role==="support"?0:u.role==="caster"?1:2;
+  return priority(a)-priority(b)||a.hp-b.hp;
+ })[0]!;
+}
+function simulate(node:string,strategy:"basic"|"tactical"):Result{
+ setBattleClasses(DEFAULT_CLASS_IDS);
+ const s=createBattle(PARTY,node);
+ let guard=0;
+ while(s.phase!=="victory"&&s.phase!=="defeat"&&guard++<180){
+  const heroId=currentHero(s);
+  if(!heroId)throw new Error("No active heroine while battle is in progress");
+  const hero=s.units.find(u=>u.id===heroId)!;
+  const enemies=s.units.filter(u=>u.side==="enemies"&&u.alive);
+  const target=chooseEnemy(s);
+  if(strategy==="basic"){act(s,heroId,"attack",target.id);continue;}
+  if(heroId==="healer"&&hero.skillCooldown===0){
+   const ally=s.units.filter(u=>u.side==="heroes"&&u.alive).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]!;
+   if(ally.hp/ally.maxHp<.78){act(s,heroId,"skill",ally.id);continue;}
+  }
+  if(heroId==="warrior"&&hero.skillCooldown===0){
+   const ally=s.units.filter(u=>u.side==="heroes"&&u.alive).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]!;
+   if(ally.hp/ally.maxHp<.72){act(s,heroId,"skill",ally.id);continue;}
+  }
+  if(heroId==="mage"&&hero.skillCooldown===0){act(s,heroId,"skill",target.id);continue;}
+  if(s.rage>=100&&heroId==="mage"){act(s,heroId,"rage",target.id);continue;}
+  act(s,heroId,"attack",target.id);
+ }
+ if(guard>=180)throw new Error(`Simulation timed out at ${node} (${strategy})`);
+ const heroes=s.units.filter(u=>u.side==="heroes");
+ return {node,strategy,phase:s.phase,turns:s.turn,remainingHp:heroes.reduce((n,u)=>n+u.hp,0),maxHp:heroes.reduce((n,u)=>n+u.maxHp,0),defeated:s.defeated,waves:s.waveCount};
+}
+describe("terminal battle balance simulator",()=>{
+ it("runs basic-attack and tactical baselines through every campaign encounter",()=>{
+  const results:Result[]=[];
+  for(const node of NODES){
+   results.push(simulate(node.encounter,"basic"));
+   results.push(simulate(node.encounter,"tactical"));
+  }
+  console.info("\\nBATTLE BALANCE REPORT\\n"+JSON.stringify(results,null,2));
+  expect(results).toHaveLength(NODES.length*2);
+  expect(results.every(r=>r.turns>0&&r.defeated>0)).toBe(true);
+ });
+});
