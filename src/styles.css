@@ -209,3 +209,8 @@
 .map-node.map-node-7{right:3%;top:16%;left:auto;bottom:auto}
 @media(max-width:900px){.map-node.map-node-1{left:4%;bottom:17%;top:auto}.map-node.map-node-2{left:25%;top:46%}.map-node.map-node-3{left:43%;top:18%}.map-node.map-node-4{right:16%;top:10%}.map-node.map-node-5{left:53%;bottom:12%;top:auto}.map-node.map-node-6{right:5%;top:48%}.map-node.map-node-7{right:2%;top:30%}}
 @media(max-width:560px){.map-node.map-node-1{left:2%;bottom:13%;top:auto}.map-node.map-node-2{left:20%;top:48%}.map-node.map-node-3{left:39%;top:23%}.map-node.map-node-4{right:20%;top:8%}.map-node.map-node-5{left:45%;bottom:10%;top:auto}.map-node.map-node-6{right:2%;top:48%}.map-node.map-node-7{right:2%;top:20%}}
+
+/* Act I extended route: fifteen stops across three regions */
+.map-node-8{left:5%;top:5%}.map-node-9{left:25%;top:24%}.map-node-10{left:45%;top:5%}.map-node-11{left:63%;top:26%}.map-node-12{right:3%;top:5%}.map-node-13{left:28%;bottom:4%}.map-node-14{left:52%;bottom:4%}.map-node-15{right:3%;bottom:4%}
+@media(max-width:900px){.world-map{height:680px}.map-node-8{left:2%;top:3%}.map-node-9{left:23%;top:22%}.map-node-10{left:43%;top:3%}.map-node-11{left:62%;top:23%}.map-node-12{right:1%;top:3%}.map-node-13{left:23%;bottom:3%}.map-node-14{left:47%;bottom:3%}.map-node-15{right:1%;bottom:3%}}
+@media(max-width:560px){.world-map{height:780px}.map-node-8{left:1%;top:2%}.map-node-9{left:20%;top:18%}.map-node-10{left:39%;top:2%}.map-node-11{left:58%;top:18%}.map-node-12{right:1%;top:2%}.map-node-13{left:18%;bottom:2%}.map-node-14{left:42%;bottom:2%}.map-node-15{right:1%;bottom:2%}}
