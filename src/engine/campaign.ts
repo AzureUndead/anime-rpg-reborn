@@ -13,7 +13,15 @@ export const NODES=[
  {id:"watchtower",index:4,name:"Сторожевая башня",area:"Северный тракт",kind:"Элитный бой",description:"Последний дозорный не вернулся с поста.",reward:"Редкие материалы",encounter:"watchtower"},
  {id:"infected-grove",index:5,name:"Заражённая чаща",area:"Сердце Забытого леса",kind:"Тактическое испытание",description:"Шаман поддерживает стаю, а корневые паразиты готовят пробивающие залпы.",reward:"Руда ×7 · Травы ×4",encounter:"infected-grove"},
  {id:"ether-well",index:6,name:"Эфирный колодец",area:"Старые руины",kind:"Серия сражений",description:"Два заклинателя охраняют источник, пока стражи восстанавливают их защиту.",reward:"Руда ×8 · Древесина ×5",encounter:"ether-well"},
- {id:"boundary-gate",index:7,name:"Застава Предела",area:"Северный тракт",kind:"Босс",description:"Послушники удерживают проход, пока древний страж накапливает силу.",reward:"Редкий эфирный материал",encounter:"boundary-gate"}
+ {id:"boundary-gate",index:7,name:"Застава Предела",area:"Северный тракт",kind:"Босс",description:"Послушники удерживают проход, пока древний страж накапливает силу.",reward:"Редкий эфирный материал",encounter:"boundary-gate"},
+{id:"ashen-road",index:8,name:"Пепельный тракт",area:"Выжженные пустоши",kind:"Сражение",description:"Скверна добралась до старого торгового пути.",reward:"Руда ×10 · Уголь ×3",encounter:"ashen-road"},
+ {id:"broken-aqueduct",index:9,name:"Разбитый акведук",area:"Затопленные низины",kind:"Битва с волнами",description:"Стражи шлюза не пропускают отряд к затонувшему святилищу.",reward:"Руда ×11 · Древесина ×7",encounter:"broken-aqueduct"},
+ {id:"sunken-sanctum",index:10,name:"Затонувшее святилище",area:"Затопленные низины",kind:"Элитное испытание",description:"Защитники святилища используют лечение и магию глубин.",reward:"Редкие эфирные материалы",encounter:"sunken-sanctum"},
+ {id:"glass-desert",index:11,name:"Стеклянная пустыня",area:"Предел раскалённых песков",kind:"Сражение с волнами",description:"Миражи скрывают опасных охотников и чудовищ.",reward:"Руда ×13 · Травы ×7",encounter:"glass-desert"},
+ {id:"shattered-observatory",index:12,name:"Разрушенная обсерватория",area:"Астральное плато",kind:"Элитный бой",description:"Падшие астрономы охраняют небесный механизм.",reward:"Астральные осколки",encounter:"shattered-observatory"},
+ {id:"ember-forge",index:13,name:"Горнило пепла",area:"Кузни под Пределом",kind:"Испытание",description:"Железный колосс выдерживает натиск, пока мудрецы горна усиливают его.",reward:"Закалённая руда · Эфир",encounter:"ember-forge"},
+ {id:"crown-of-thorns",index:14,name:"Терновый венец",area:"Сердце скверны",kind:"Босс",description:"Королева терновника окружена жрицами и оракулами.",reward:"Реликт первого акта",encounter:"crown-of-thorns"},
+ {id:"rift-heart",index:15,name:"Сердце Предела",area:"Разлом между мирами",kind:"Финальный босс акта",description:"В глубине разлома пробуждается источник заражения.",reward:"Ключ ко второму акту",encounter:"rift-heart"}
 ] as const;
 export const SUBCLASSES:Record<HeroId,{id:string;name:string;description:string;skillName:string;skillText:string}[]> = {
  warrior:[["knight","Рыцарь","Надёжная защита выбранной союзницы","Вызов рыцаря","Прикрывает союзницу щитом и провоцирует"],["guardian","Страж","Щиты и прикрытие всего отряда","Стена щитов","Щиты и снижение урона всему отряду"],["duelist","Дуэлянт","Двойной выпад","Двойной выпад","Два быстрых удара по одной цели"],["paladin","Паладин","Защита и восстановление","Клятва света","Урон и лечение самой раненой союзницы"],["commander","Командир","Усиление боевого духа отряда","Боевой приказ","Усиливает атаку всей команды"],["rune-knight","Рыцарь рун","Ослабление противника рунами","Рунная печать","Снижает атаку цели"]].map(([id,name,description,skillName,skillText])=>({id,name,description,skillName,skillText})),
@@ -32,15 +40,38 @@ export const GEAR:Gear[]=[
  {id:"iron-charm",workshopNode:"mossy-bridge",name:"Железный оберег",slot:"offhand",health:12,defense:4,ore:7,wood:1,herbs:1,blueprintCost:14},
  {id:"herbal-talisman",workshopNode:"old-mill",name:"Травяной талисман",slot:"offhand",health:22,defense:1,ore:2,wood:1,herbs:6,blueprintCost:13},
  {id:"rune-pendant",workshopNode:"watchtower",name:"Рунный кулон",slot:"offhand",health:10,defense:6,ore:8,wood:0,herbs:2,blueprintCost:20},
- {id:"hunter-cloak",workshopNode:"infected-grove",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17}
+ {id:"hunter-cloak",workshopNode:"infected-grove",name:"Плащ следопыта",slot:"offhand",health:16,defense:3,ore:1,wood:7,herbs:2,blueprintCost:17},
+ {id:"ashguard-brooch",workshopNode:"ashen-road",name:"Брошь пепельного заслона",slot:"offhand",health:24,defense:5,ore:9,wood:4,herbs:2,blueprintCost:28},
+ {id:"aqueduct-ward",workshopNode:"broken-aqueduct",name:"Оберег водяного узла",slot:"offhand",health:28,defense:6,ore:10,wood:5,herbs:4,blueprintCost:34},
+ {id:"sanctum-seal",workshopNode:"sunken-sanctum",name:"Печать глубин",slot:"offhand",health:32,defense:7,ore:12,wood:4,herbs:6,blueprintCost:40},
+ {id:"glass-mantle",workshopNode:"glass-desert",name:"Мантия стеклянных песков",slot:"offhand",health:35,defense:8,ore:14,wood:7,herbs:4,blueprintCost:46},
+ {id:"astral-aegis",workshopNode:"shattered-observatory",name:"Астральная эгида",slot:"offhand",health:42,defense:9,ore:16,wood:8,herbs:7,blueprintCost:54},
+ {id:"ember-heart",workshopNode:"ember-forge",name:"Сердце горна",slot:"offhand",health:48,defense:10,ore:20,wood:10,herbs:6,blueprintCost:62},
+ {id:"thorn-circlet",workshopNode:"crown-of-thorns",name:"Венец корней",slot:"offhand",health:54,defense:11,ore:22,wood:12,herbs:10,blueprintCost:70},
+ {id:"riftward-seal",workshopNode:"rift-heart",name:"Печать Предела",slot:"offhand",health:65,defense:13,ore:26,wood:14,herbs:12,blueprintCost:85}
 ];
 export const WORKSHOPS=[
  {nodeId:"forest-path",name:"Кузница Старого тракта",description:"Простые клинки и надёжные щиты для начинающих искателей приключений."},
  {nodeId:"mossy-bridge",name:"Мастерская у Мшистого моста",description:"Эфирные инструменты и снаряжение поддержки."},
  {nodeId:"old-mill",name:"Ремесленная лавка Старой мельницы",description:"Снаряжение следопытов и травников."},
  {nodeId:"watchtower",name:"Оружейная Северной заставы",description:"Тяжёлые обереги и оружие для опасных походов."},
- {nodeId:"infected-grove",name:"Тайная мастерская чащи",description:"Редкие защитные изделия, созданные из материалов заражённого леса."}
+ {nodeId:"infected-grove",name:"Тайная мастерская чащи",description:"Редкие защитные изделия, созданные из материалов заражённого леса."},
+ {nodeId:"ashen-road",name:"Пепельная кузня",description:"Обработайте пепельную сталь для защиты от тяжёлых ударов."},
+ {nodeId:"broken-aqueduct",name:"Мастерская шлюза",description:"Защитные обереги из металла и водяных кристаллов."},
+ {nodeId:"sunken-sanctum",name:"Реликварий глубин",description:"Печати, удерживающие эфирную энергию."},
+ {nodeId:"glass-desert",name:"Лавка стекольщиков",description:"Плотные мантии и защитные пластины пустыни."},
+ {nodeId:"shattered-observatory",name:"Астральная мастерская",description:"Эгида из осколков небесного механизма."},
+ {nodeId:"ember-forge",name:"Великая кузня",description:"Снаряжение для битв с тяжёлыми противниками."},
+ {nodeId:"crown-of-thorns",name:"Алтарь терновника",description:"Защитные реликвии, выкованные из корней скверны."},
+ {nodeId:"rift-heart",name:"Кузня Предела",description:"Последние реликвии первого акта."}
 ] as const;
+export function gearReadiness(save:GameSave,party:HeroId[],nodeIndex:number){
+ const missingWeapons=party.filter(id=>{const gearId=save.gear[id].weapon;return !gearId||!save.inventory.includes(gearId)||GEAR.find(g=>g.id===gearId)?.slot!=="weapon";});
+ const missingAccessories=party.filter(id=>{const gearId=save.gear[id].offhand;return !gearId||!save.inventory.includes(gearId)||GEAR.find(g=>g.id===gearId)?.slot!=="offhand";});
+ const requiredStars=nodeIndex>=14?3:nodeIndex>=11?2:1;
+ const underUpgraded=party.filter(id=>{const w=save.gear[id].weapon,g=save.gear[id].offhand;return nodeIndex>=11&&((w?save.gearStars[w]??1:0)<requiredStars||(g?save.gearStars[g]??1:0)<requiredStars);});
+ return {missingWeapons,missingAccessories,underUpgraded,requiredStars,ready:(nodeIndex<5||missingWeapons.length===0)&&(nodeIndex<8||missingAccessories.length===0)&&(nodeIndex<11||underUpgraded.length===0)};
+}
 export function workshopForNode(nodeId:string){return WORKSHOPS.find(w=>w.nodeId===nodeId);}
 export function blueprintsAtWorkshop(nodeId:string,save:GameSave){return GEAR.filter(g=>g.workshopNode===nodeId&&!save.blueprints.includes(g.id));}
 export function loadSave():GameSave{
@@ -56,9 +87,9 @@ export function rewardNode(save:GameSave,nodeId:string,stars:number){
  const node=NODES.find(n=>n.id===nodeId);if(!node)return;
  if(save.clearedNodes.includes(nodeId)){save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);save.materials.ore+=Math.max(1,Math.ceil(node.index/2));save.materials.wood+=node.index%2===0?1:0;save.materials.herbs+=node.index%3===0?1:0;save.alchemyIngredients.vials+=1;save.alchemyIngredients.water+=1;save.alchemyIngredients.berries+=node.index>=3?1:0;save.alchemyIngredients.roots+=node.index>=5?1:0;return;}
  save.clearedNodes.push(nodeId);save.unlockedNode=Math.max(save.unlockedNode,node.index+1);save.bestStars[nodeId]=Math.max(save.bestStars[nodeId]??0,stars);
- save.coins+=node.index===1?18:node.index===2?26:35;
- save.materials.ore+=node.index===1?3:node.index===2?4:6;
- save.materials.wood+=node.index===1?2:1;save.materials.herbs+=node.index===2?3:1;
+ save.coins+=node.index===1?18:node.index===2?26:20+node.index*8;
+ save.materials.ore+=node.index===1?3:node.index===2?4:Math.max(6,2+node.index*2);
+ save.materials.wood+=node.index===1?2:Math.max(1,Math.floor(node.index/2));save.materials.herbs+=node.index===2?3:Math.max(1,Math.floor(node.index/3));
  save.potionStock.healing+=1;save.potions=save.potionStock.healing;save.alchemyIngredients.vials+=2;save.alchemyIngredients.water+=2;save.alchemyIngredients.berries+=node.index>=3?2:1;save.alchemyIngredients.roots+=node.index>=4?2:1;if(node.index>=2&&!save.unlockedAlchemy.includes("rage-tonic"))save.unlockedAlchemy.push("rage-tonic");if(node.index>=3&&!save.unlockedAlchemy.includes("team-elixir"))save.unlockedAlchemy.push("team-elixir");
 }
 export function buyBlueprint(save:GameSave,blueprintId:string,workshopNodeId?:string){

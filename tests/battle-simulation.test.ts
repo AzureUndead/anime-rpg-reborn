@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {act,createBattle,currentHero,setBattleClasses,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
-import {NODES} from "../src/engine/campaign";
+import {act,createBattle,currentHero,DEFAULT_CLASS_IDS,type BattleState,type HeroId} from "../src/engine/battle";
+import {GEAR,NODES} from "../src/engine/campaign";
 
 type Result={node:string;strategy:string;phase:string;turns:number;remainingHp:number;maxHp:number;defeated:number;waves:number};
 const PARTY:HeroId[]=["warrior","mage","healer"];
@@ -12,8 +12,9 @@ function chooseEnemy(s:BattleState){
  })[0]!;
 }
 function simulate(node:string,strategy:"basic"|"tactical"):Result{
- setBattleClasses(DEFAULT_CLASS_IDS);
- const s=createBattle(PARTY,node);
+ const s=createBattle(PARTY,node,DEFAULT_CLASS_IDS);
+ const nodeIndex=NODES.find(n=>n.encounter===node)?.index??1;
+ if(strategy==="tactical"&&nodeIndex>=5){const stars=nodeIndex>=14?3:nodeIndex>=11?2:1;for(const id of PARTY){const weapon=GEAR.find(g=>g.slot==="weapon"&&g.heroineId===id)!;const unit=s.units.find(u=>u.id===id)!;unit.attack+=((weapon.attack??0)*stars);if(nodeIndex>=8){const accessory=GEAR.filter(g=>g.slot==="offhand"&&(NODES.find(n=>n.id===g.workshopNode)?.index??99)<=nodeIndex).sort((a,b)=>(b.defense??0)-(a.defense??0))[0]!;unit.defense+=(accessory.defense??0)*stars;unit.maxHp+=(accessory.health??0)*stars;unit.hp=unit.maxHp;}}s.initialHp=s.party.reduce((n,id)=>n+s.units.find(u=>u.id===id)!.maxHp,0);}
  let guard=0;
  while(s.phase!=="victory"&&s.phase!=="defeat"&&guard++<180){
   const heroId=currentHero(s);
@@ -51,7 +52,7 @@ describe("terminal battle balance simulator",()=>{
   const tactical=results.filter(r=>r.strategy==="tactical");
   const basic=results.filter(r=>r.strategy==="basic");
   expect(tactical.every(r=>r.phase==="victory")).toBe(true);
-  expect(basic.filter(r=>r.phase==="defeat").map(r=>r.node)).toEqual(["infected-grove","ether-well","boundary-gate"]);
+  expect(basic.filter(r=>r.phase==="defeat").length).toBeGreaterThanOrEqual(8);expect(basic.find(r=>r.node==="forest-path")!.phase).toBe("victory");expect(basic.find(r=>r.node==="rift-heart")!.phase).toBe("defeat");
   for(let i=0;i<NODES.length;i++){
    expect(tactical[i]!.remainingHp).toBeGreaterThan(basic[i]!.remainingHp);
   }

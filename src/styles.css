@@ -209,3 +209,63 @@
 .map-node.map-node-7{right:3%;top:16%;left:auto;bottom:auto}
 @media(max-width:900px){.map-node.map-node-1{left:4%;bottom:17%;top:auto}.map-node.map-node-2{left:25%;top:46%}.map-node.map-node-3{left:43%;top:18%}.map-node.map-node-4{right:16%;top:10%}.map-node.map-node-5{left:53%;bottom:12%;top:auto}.map-node.map-node-6{right:5%;top:48%}.map-node.map-node-7{right:2%;top:30%}}
 @media(max-width:560px){.map-node.map-node-1{left:2%;bottom:13%;top:auto}.map-node.map-node-2{left:20%;top:48%}.map-node.map-node-3{left:39%;top:23%}.map-node.map-node-4{right:20%;top:8%}.map-node.map-node-5{left:45%;bottom:10%;top:auto}.map-node.map-node-6{right:2%;top:48%}.map-node.map-node-7{right:2%;top:20%}}
+
+/* Act I extended route: fifteen stops across three regions */
+.map-node-8{left:5%;top:5%}.map-node-9{left:25%;top:24%}.map-node-10{left:45%;top:5%}.map-node-11{left:63%;top:26%}.map-node-12{right:3%;top:5%}.map-node-13{left:28%;bottom:4%}.map-node-14{left:52%;bottom:4%}.map-node-15{right:3%;bottom:4%}
+@media(max-width:900px){.world-map{height:680px}.map-node-8{left:2%;top:3%}.map-node-9{left:23%;top:22%}.map-node-10{left:43%;top:3%}.map-node-11{left:62%;top:23%}.map-node-12{right:1%;top:3%}.map-node-13{left:23%;bottom:3%}.map-node-14{left:47%;bottom:3%}.map-node-15{right:1%;bottom:3%}}
+@media(max-width:560px){.world-map{height:780px}.map-node-8{left:1%;top:2%}.map-node-9{left:20%;top:18%}.map-node-10{left:39%;top:2%}.map-node-11{left:58%;top:18%}.map-node-12{right:1%;top:2%}.map-node-13{left:18%;bottom:2%}.map-node-14{left:42%;bottom:2%}.map-node-15{right:1%;bottom:2%}}
+
+.region-illustration.desert .region-back{fill:#b79a61}.region-illustration.desert .region-front{fill:#8c704a}.region-illustration.desert .region-river{stroke:#b6a4a0;opacity:.5}.region-illustration.ruins .region-ruins{stroke:#d9c39b}
+
+
+/* Scrollable adventure map: one readable stretch of road, with unexplored land hidden by fog. */
+.map-layout{grid-template-columns:minmax(0,1fr) 300px;align-items:stretch}
+.map-explorer{min-width:0;display:flex;flex-direction:column;gap:8px}
+.map-viewport{height:540px;min-width:0;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid #8a7658;border-radius:16px;background:#293b35;box-shadow:inset 0 0 55px #101a18aa;scrollbar-width:thin;scrollbar-color:#9c8058 #211f27;overscroll-behavior-x:contain}
+.map-viewport::-webkit-scrollbar{height:8px}.map-viewport::-webkit-scrollbar-track{background:#211f27}.map-viewport::-webkit-scrollbar-thumb{background:#9c8058;border-radius:8px}
+.world-map.map-canvas{position:relative;width:2400px;height:760px;min-width:2400px;overflow:hidden;border:0;border-radius:0;background:linear-gradient(145deg,#8a906e 0%,#657e61 35%,#465e50 70%,#344b45 100%);box-shadow:none}
+.world-map.map-canvas:before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 10% 22%,#d8c88c44,transparent 28%),radial-gradient(ellipse at 54% 76%,#233c2b55,transparent 38%),repeating-linear-gradient(145deg,transparent 0 48px,#e6d3a008 49px 51px)}
+.map-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.map-river{fill:none;stroke:#9bc1b2;stroke-width:35;opacity:.65}
+.map-hills{fill:#314c3b;opacity:.28}
+.map-forest-art{fill:#233e2e;stroke:#9aa77b;stroke-width:3;opacity:.75}
+.map-ruin-art{fill:none;stroke:#c9b17d;stroke-width:12;opacity:.45}
+.map-region{position:absolute;top:0;bottom:0;width:33.333%;z-index:0;pointer-events:none;border-right:1px dashed #e2d2a266}
+.map-region span{position:absolute;top:35px;left:45px;color:#f2e3bfaa;font-size:12px;letter-spacing:.28em;font-weight:900;text-shadow:0 2px 6px #17251d}
+.region-one{left:0;background:radial-gradient(ellipse at 40% 55%,#c6b67a33,transparent 60%)}
+.region-two{left:33.333%;background:radial-gradient(ellipse at 50% 50%,#263d2c44,transparent 65%)}
+.region-three{left:66.666%;background:radial-gradient(ellipse at 55% 60%,#a18c6540,transparent 65%)}
+.map-region.region-two span{left:55px}.map-region.region-three span{left:55px}
+.map-route{z-index:2;pointer-events:none;filter:drop-shadow(0 3px 2px #1c2925)}
+.map-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map-route .route-shadow{stroke:#3d3a31;stroke-width:22;opacity:.65}
+.map-route .route-road{stroke:#e6d3a1;stroke-width:12;stroke-dasharray:2 22}
+.map-nodes{position:absolute;inset:0;z-index:4}
+.map-node{left:auto;right:auto;top:auto;bottom:auto;width:150px;min-height:88px;height:88px;transform:translate(-50%,-50%);border:1px solid #e6ca91;border-radius:12px;background:linear-gradient(145deg,#f0dfb8,#c5a875);color:#342b32;gap:3px;box-shadow:0 8px 20px #14221d88}
+.map-node:hover:not(:disabled),.map-node.selected{transform:translate(-50%,-56%);box-shadow:0 10px 24px #17231dcc,0 0 0 3px #f4dca855}
+.map-node.locked{background:linear-gradient(145deg,#8d8980,#5d5c57);border-color:#b0a58e;color:#d0c8b7;filter:grayscale(.8);opacity:.88}
+.map-node.cleared{background:linear-gradient(145deg,#e7d4a0,#a99c69);border-color:#f1d89c}
+.map-node .node-number{width:24px;height:24px;background:#403346;color:#f4d99e}
+.map-node b{font:700 16px 'Cormorant Garamond',serif;max-width:136px;text-align:center}
+.map-node small{font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+.map-node i{font-style:normal;color:#946d35;font-size:10px;letter-spacing:2px}
+.fog-of-war{position:absolute;z-index:6;top:0;bottom:0;width:calc(2400px - var(--fog-left, 0px));right:0;left:0;pointer-events:none;background:linear-gradient(90deg,#17211dcc 0%,#17211df2 18%,#10191af7 100%);backdrop-filter:blur(4px);clip-path:inset(0 0 0 0)}
+.fog-of-war[style*="left"]{width:auto;right:0}
+.fog-of-war:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 35%,#70816b22,transparent 45%),repeating-linear-gradient(135deg,transparent 0 34px,#d4d0b51a 35px 37px);opacity:.9}
+.fog-of-war span{position:absolute;left:260px;top:46%;font-size:13px;letter-spacing:.35em;color:#c5b99b88;white-space:nowrap;transform:rotate(-8deg)}
+.fog-of-war i{position:absolute;left:48%;top:24%;font-style:normal;font-size:40px;color:#d4bd8a55}
+.map-canvas-caption{position:absolute;left:25px;bottom:18px;z-index:7;color:#e8d6acaa;font-size:9px;letter-spacing:.2em}
+.map-navigation{display:flex;align-items:center;justify-content:center;gap:15px;color:#bba47c;font-size:8px;letter-spacing:.2em}
+.map-navigation button{width:34px;height:28px;border:1px solid #81674e;border-radius:7px;background:#2c2430;color:#e6c88e;font-size:17px;cursor:pointer}
+.map-navigation button:hover{background:#493748}
+.location-panel{min-height:540px}
+.map-legend{margin-top:5px}
+@media(max-width:1050px){.map-layout{grid-template-columns:1fr}.location-panel{min-height:0}.map-viewport{height:470px}}
+@media(max-width:720px){.map-viewport{height:420px}.world-map.map-canvas{height:680px}.map-node{width:132px;min-height:78px;height:78px}.map-node b{font-size:14px}.map-region span{font-size:10px;left:24px}.fog-of-war span{left:110px;font-size:10px}.location-panel{min-height:0}}
+@media(prefers-reduced-motion:reduce){.map-node{transition:none}}
+
+
+/* Keep the entire currently revealed route in the viewport height. */
+.world-map.map-canvas{height:540px}
+.map-landscape{height:540px}
+@media(max-width:720px){.world-map.map-canvas{height:540px}.map-viewport{height:420px}}

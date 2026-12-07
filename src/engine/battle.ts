@@ -9,12 +9,10 @@ export interface BattleState {
   units:Unit[]; party:HeroId[]; activeIndex:number; turn:number; rage:number;
   phase:"heroes"|"enemies"|"victory"|"defeat"; log:string[]; acted:string[];
   wave:number; waveCount:number; potions:number; potionInventory:Record<PotionKind,number>; potionsUsed:string[];
-  defeated:number; initialHp:number; encounterId:string;
+  defeated:number; initialHp:number; encounterId:string; classes:Record<HeroId,string>;
 }
 export type HeroAction = "attack"|"skill"|"rage";
 export const DEFAULT_CLASS_IDS:Record<HeroId,string>={warrior:"knight",mage:"pyromancer",healer:"priestess",rogue:"sniper",beast:"berserker"};
-let classIds:Record<HeroId,string>={...DEFAULT_CLASS_IDS};
-export function setBattleClasses(ids:Record<HeroId,string>){classIds={...DEFAULT_CLASS_IDS,...ids};}
 export type PotionKind = "healing"|"rage"|"team";
 export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:string;skillText:string;hp:number;attack:number;defense:number;rage:string;portrait:string}[]=[
  {id:"warrior",name:"Аурелия",role:"Воительница",tagline:"Защита и контроль",skill:"Стойка стража",skillText:"Союзница получает защиту на 2 хода",hp:150,attack:24,defense:13,rage:"Боевой приказ: весь отряд получает щит",portrait:"aurelia"},
@@ -25,23 +23,31 @@ export const HEROES:{id:HeroId;name:string;role:string;tagline:string;skill:stri
 ];
 export const ENCOUNTERS:Record<string,{waves:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}[][]}>={
  "forest-path":{waves:[[
-  {id:"wolf",name:"Порченый волк",hp:108,attack:21,defense:5,role:"bruiser"},
-  {id:"shaman",name:"Лесной шаман",hp:92,attack:13,defense:3,role:"support"},
-  {id:"rootling",name:"Корневой паразит",hp:76,attack:14,defense:2,role:"caster"}
+  {id:"wolf",name:"Порченый волк",hp:108,attack:24,defense:5,role:"bruiser"},
+  {id:"shaman",name:"Лесной шаман",hp:92,attack:16,defense:3,role:"support"},
+  {id:"rootling",name:"Корневой паразит",hp:76,attack:17,defense:2,role:"caster"}
  ]]},
  "mossy-bridge":{waves:[
-  [{id:"wolf",name:"Порченый волк",hp:105,attack:17,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:11,defense:2,role:"caster"}],
+  [{id:"wolf",name:"Порченый волк",hp:105,attack:20,defense:5,role:"bruiser"},{id:"rootling",name:"Корневой паразит",hp:72,attack:14,defense:2,role:"caster"}],
   [{id:"shaman",name:"Старший шаман",hp:132,attack:16,defense:5,role:"support"},{id:"wolf2",name:"Вожак стаи",hp:128,attack:21,defense:6,role:"bruiser"}]
  ]},
  "old-mill":{waves:[
-  [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:18,defense:5,role:"bruiser"}],
+  [{id:"rootling",name:"Корневой паразит",hp:78,attack:12,defense:2,role:"caster"},{id:"wolf",name:"Порченый волк",hp:116,attack:21,defense:5,role:"bruiser"}],
   [{id:"shaman",name:"Лесной шаман",hp:100,attack:15,defense:4,role:"support"},{id:"rootling2",name:"Гнилой росток",hp:86,attack:13,defense:3,role:"caster"}],
-  [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:25,defense:8,role:"bruiser"}]
+  [{id:"alpha",name:"Альфа заражённой стаи",hp:240,attack:29,defense:8,role:"bruiser"}]
  ]},
- "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:23,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:28,defense:11,role:"bruiser"}]]},
- "infected-grove":{waves:[[{id:"grove-wolf",name:"Вожак чащи",hp:150,attack:21,defense:6,role:"bruiser"},{id:"grove-rootling",name:"Корневой стрелок",hp:92,attack:18,defense:4,role:"caster"},{id:"grove-shaman",name:"Шаман-целитель",hp:108,attack:13,defense:4,role:"support"}],[{id:"grove-alpha",name:"Матёрый заражённый",hp:265,attack:27,defense:8,role:"bruiser"},{id:"grove-acolyte",name:"Плетельщик корней",hp:125,attack:19,defense:5,role:"caster"}]]},
- "ether-well":{waves:[[{id:"well-caster-a",name:"Эфирный заклинатель",hp:118,attack:20,defense:4,role:"caster"},{id:"well-caster-b",name:"Ученик колодца",hp:96,attack:17,defense:3,role:"caster"},{id:"well-guard",name:"Рунный хранитель",hp:155,attack:17,defense:10,role:"support"}],[{id:"well-sentinel",name:"Страж источника",hp:310,attack:29,defense:12,role:"bruiser"},{id:"well-priest",name:"Жрец эфира",hp:145,attack:18,defense:5,role:"support"}]]},
- "boundary-gate":{waves:[[{id:"gate-acolyte-a",name:"Послушник Предела",hp:125,attack:17,defense:5,role:"support"},{id:"gate-acolyte-b",name:"Проклинатель Предела",hp:105,attack:21,defense:4,role:"caster"},{id:"gate-warden",name:"Страж заставы",hp:205,attack:24,defense:10,role:"bruiser"}],[{id:"boundary-keeper",name:"Хранитель Предела",hp:430,attack:31,defense:13,role:"bruiser"},{id:"boundary-oracle",name:"Оракул Предела",hp:165,attack:22,defense:6,role:"caster"}]]}
+ "watchtower":{waves:[[{id:"sentinel",name:"Осквернённый страж",hp:190,attack:27,defense:9,role:"bruiser"},{id:"acolyte",name:"Послушник Предела",hp:110,attack:17,defense:5,role:"support"}],[{id:"sentinel-alpha",name:"Страж сторожевой башни",hp:280,attack:32,defense:11,role:"bruiser"}]]},
+ "infected-grove":{waves:[[{id:"grove-wolf",name:"Вожак чащи",hp:150,attack:25,defense:6,role:"bruiser"},{id:"grove-rootling",name:"Корневой стрелок",hp:92,attack:22,defense:4,role:"caster"},{id:"grove-shaman",name:"Шаман-целитель",hp:108,attack:13,defense:4,role:"support"}],[{id:"grove-alpha",name:"Матёрый заражённый",hp:265,attack:31,defense:8,role:"bruiser"},{id:"grove-acolyte",name:"Плетельщик корней",hp:125,attack:19,defense:5,role:"caster"}]]},
+ "ether-well":{waves:[[{id:"well-caster-a",name:"Эфирный заклинатель",hp:118,attack:24,defense:4,role:"caster"},{id:"well-caster-b",name:"Ученик колодца",hp:96,attack:21,defense:3,role:"caster"},{id:"well-guard",name:"Рунный хранитель",hp:155,attack:17,defense:10,role:"support"}],[{id:"well-sentinel",name:"Страж источника",hp:310,attack:33,defense:12,role:"bruiser"},{id:"well-priest",name:"Жрец эфира",hp:145,attack:18,defense:5,role:"support"}]]},
+ "boundary-gate":{waves:[[{id:"gate-acolyte-a",name:"Послушник Предела",hp:125,attack:17,defense:5,role:"support"},{id:"gate-acolyte-b",name:"Проклинатель Предела",hp:105,attack:21,defense:4,role:"caster"},{id:"gate-warden",name:"Страж заставы",hp:205,attack:24,defense:10,role:"bruiser"}],[{id:"boundary-keeper",name:"Хранитель Предела",hp:430,attack:31,defense:13,role:"bruiser"},{id:"boundary-oracle",name:"Оракул Предела",hp:165,attack:22,defense:6,role:"caster"}]]},
+ "ashen-road":{waves:[[{id:"ash-hound",name:"Пепельная гончая",hp:140,attack:30,defense:10,role:"bruiser"},{id:"ash-cultist",name:"Пепельный культист",hp:115,attack:24,defense:8,role:"caster"}],[{id:"ash-brute",name:"Пепельный громила",hp:220,attack:34,defense:14,role:"bruiser"}]]},
+ "broken-aqueduct":{waves:[[{id:"aqueduct-sentinel",name:"Страж акведука",hp:170,attack:31,defense:15,role:"bruiser"},{id:"water-mender",name:"Водяной лекарь",hp:130,attack:22,defense:9,role:"support"}],[{id:"drowned-archer",name:"Утопленный стрелок",hp:135,attack:29,defense:11,role:"caster"},{id:"aqueduct-guardian",name:"Хранитель шлюза",hp:230,attack:36,defense:16,role:"bruiser"}]]},
+ "sunken-sanctum":{waves:[[{id:"sanctum-priest",name:"Жрец затонувшего святилища",hp:150,attack:25,defense:11,role:"support"},{id:"silt-wraith",name:"Илистый призрак",hp:160,attack:32,defense:13,role:"caster"}],[{id:"sanctum-knight",name:"Рыцарь глубин",hp:260,attack:38,defense:18,role:"bruiser"}]]},
+ "glass-desert":{waves:[[{id:"glass-stalker",name:"Стеклянный охотник",hp:180,attack:35,defense:17,role:"bruiser"},{id:"mirage-witch",name:"Ведьма миражей",hp:145,attack:31,defense:12,role:"caster"}],[{id:"dune-mender",name:"Песчаный заклинатель",hp:160,attack:26,defense:13,role:"support"},{id:"glass-beast",name:"Зверь из стекла",hp:280,attack:39,defense:19,role:"bruiser"}]]},
+ "shattered-observatory":{waves:[[{id:"star-scribe",name:"Звёздный писец",hp:165,attack:32,defense:14,role:"caster"},{id:"astral-guard",name:"Астральный страж",hp:220,attack:35,defense:18,role:"bruiser"}],[{id:"observatory-priest",name:"Хранитель созвездий",hp:180,attack:28,defense:15,role:"support"},{id:"fallen-astronomer",name:"Падший астроном",hp:320,attack:42,defense:20,role:"bruiser"}]]},
+ "ember-forge":{waves:[[{id:"forge-hound",name:"Кузнечная гончая",hp:200,attack:37,defense:18,role:"bruiser"},{id:"ember-sage",name:"Мудрец углей",hp:165,attack:33,defense:15,role:"caster"}],[{id:"forge-priest",name:"Смотритель горна",hp:190,attack:29,defense:16,role:"support"},{id:"iron-colossus",name:"Железный колосс",hp:380,attack:44,defense:22,role:"bruiser"}]]},
+ "crown-of-thorns":{waves:[[{id:"thorn-keeper",name:"Страж тернового венца",hp:230,attack:39,defense:20,role:"bruiser"},{id:"thorn-oracle",name:"Оракул шипов",hp:180,attack:35,defense:16,role:"caster"},{id:"thorn-mender",name:"Корневая жрица",hp:170,attack:28,defense:14,role:"support"}],[{id:"thorn-queen",name:"Королева терновника",hp:440,attack:47,defense:24,role:"bruiser"}]]},
+ "rift-heart":{waves:[[{id:"rift-cultist",name:"Служитель разлома",hp:210,attack:38,defense:18,role:"caster"},{id:"rift-guardian",name:"Страж разлома",hp:260,attack:42,defense:22,role:"bruiser"}],[{id:"rift-oracle",name:"Оракул пустоты",hp:230,attack:35,defense:18,role:"support"},{id:"rift-heart-boss",name:"Сердце Предела",hp:500,attack:52,defense:27,role:"bruiser"}]]}
 };
 export function hasEncounter(encounterId:string){return Object.prototype.hasOwnProperty.call(ENCOUNTERS,encounterId);}
 export function encounterPreview(encounterId:string){return ENCOUNTERS[encounterId]?.waves[0]??[];}
@@ -49,12 +55,12 @@ function alive(s:BattleState,side:Side){return s.units.filter(u=>u.side===side&&
 function note(s:BattleState,message:string){s.log.unshift(message);s.log=s.log.slice(0,18)}
 function get(s:BattleState,id:string){const u=s.units.find(x=>x.id===id);if(!u)throw new Error("Цель не найдена");return u}
 function makeEnemy(e:{id:string;name:string;hp:number;attack:number;defense:number;role:Unit["role"]}):Unit{return {...e,side:"enemies",maxHp:e.hp,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,tauntTurns:0};}
-export function createBattle(party:HeroId[],encounterId="forest-path"):BattleState{
+export function createBattle(party:HeroId[],encounterId="forest-path",classes:Partial<Record<HeroId,string>>={}):BattleState{
  if(party.length!==3||new Set(party).size!==3||party.some(id=>!HEROES.some(h=>h.id===id)))throw new Error("Выберите ровно трёх разных героинь");
  const encounter=ENCOUNTERS[encounterId];
  if(!encounter)throw new Error(`Неизвестное сражение: ${encounterId}`);
  const heroes=party.map(id=>{const h=HEROES.find(x=>x.id===id)!;return {id:h.id,name:h.name,side:"heroes" as const,hp:h.hp,maxHp:h.hp,attack:h.attack,defense:h.defense,guardTurns:0,burnTurns:0,burnDamage:0,marked:false,alive:true,shield:0,stunned:false,chargeTurns:0,chargeTargetId:null,skillCooldown:0,tauntTurns:0,role:"bruiser" as const};});
- return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionInventory:{healing:2,rage:0,team:0},potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
+ return {units:[...heroes,...encounter.waves[0]!.map(makeEnemy)],party:[...party],classes:{...DEFAULT_CLASS_IDS,...classes},activeIndex:0,turn:1,rage:0,phase:"heroes",log:["Отряд выходит на лесную тропу. Внимательно следите за намерениями противников."],acted:[],wave:1,waveCount:encounter.waves.length,potions:2,potionInventory:{healing:2,rage:0,team:0},potionsUsed:[],defeated:0,initialHp:heroes.reduce((n,h)=>n+h.hp,0),encounterId};
 }
 function hit(s:BattleState,source:Unit,target:Unit,raw:number){
  const bonus=target.marked?Math.round(raw*.35):0;const guarded=target.guardTurns>0;
@@ -79,16 +85,18 @@ function enemyPhase(s:BattleState){
  if(allEnemies(s).length===0){nextWave(s);return;}
  for(const enemy of alive(s,"enemies")){
   const heroes=alive(s,"heroes");if(!heroes.length)break;
-  if(enemy.stunned){enemy.stunned=false;note(s,enemy.name+" пропускает ход: оглушён.");continue;}
+  if(enemy.stunned){enemy.stunned=false;if(enemy.chargeTurns>0){enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" теряет накопленный заряд: подготовленная атака прервана.");}else note(s,enemy.name+" пропускает ход: оглушён.");continue;}
   const target=heroes.find(h=>h.id===enemy.chargeTargetId&&h.alive)??heroes.find(h=>h.tauntTurns>0)??(enemy.role==="caster"?heroes.find(h=>h.id==="healer"||h.id==="mage")??heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b):heroes.reduce((a,b)=>a.hp/a.maxHp<=b.hp/b.maxHp?a:b));
   if(enemy.role==="support"){
    const wounded=alive(s,"enemies").filter(e=>e.id!==enemy.id&&e.hp<e.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-   if(wounded){const heal=Math.min(24,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=8;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 8.");continue;}
+   if(wounded){const heal=Math.min(30,wounded.maxHp-wounded.hp);wounded.hp+=heal;wounded.shield+=12;note(s,enemy.name+" лечит "+wounded.name+" на "+heal+" и создаёт щит 12.");continue;}
+   const protectedAlly=alive(s,"enemies").filter(e=>e.id!==enemy.id).sort((a,b)=>b.attack-a.attack)[0];
+   if(protectedAlly){protectedAlly.shield+=14;note(s,enemy.name+" укрывает "+protectedAlly.name+" эфирным барьером: щит 14.");continue;}
   }
   let raw=enemy.attack;
   if(enemy.role==="caster"){
    if(enemy.chargeTurns===0){enemy.chargeTurns=1;enemy.chargeTargetId=target.id;note(s,enemy.name+" начинает заряжать пронзающий выстрел по "+target.name+"!");continue;}
-   raw=Math.floor(raw*1.8);enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" выпускает заряженный выстрел!");
+   raw=Math.floor(raw*2);enemy.chargeTurns=0;enemy.chargeTargetId=null;note(s,enemy.name+" выпускает заряженный выстрел!");
   }
   const amount=Math.max(1,Math.floor(raw-target.defense-(target.guardTurns>0?Math.ceil(raw*.55):0)));
   const absorbed=Math.min(target.shield,amount);target.shield-=absorbed;const dealt=amount-absorbed;
@@ -120,7 +128,7 @@ export function act(s:BattleState,heroId:HeroId,action:HeroAction,targetId:strin
   if(target.side!=="enemies")throw new Error("Для атаки выберите врага");hit(s,hero,target,hero.attack);s.rage=Math.min(100,s.rage+8);
  }else if(action==="skill"){
   if(hero.skillCooldown>0)throw new Error("Умение ещё перезаряжается");
-  const classId=classIds[heroId]??"";
+  const classId=s.classes[heroId]??DEFAULT_CLASS_IDS[heroId];
   const enemies=allEnemies(s),team=alive(s,"heroes");
   const enemyOnly=()=>{if(target.side!=="enemies")throw new Error("Выберите врага");};
   const allyOnly=()=>{if(target.side!=="heroes")throw new Error("Выберите союзницу");};
@@ -205,4 +213,4 @@ export function battleStars(s:BattleState){
  const heroes=alive(s,"heroes");const ratio=heroes.reduce((n,h)=>n+h.hp,0)/Math.max(1,s.initialHp);
  return ratio>=.72&&s.turn<=4?3:ratio>=.4?2:1;
 }
-export function resetBattle(party:HeroId[],encounterId="forest-path"){return createBattle(party,encounterId);}
+export function resetBattle(party:HeroId[],encounterId="forest-path",classes:Partial<Record<HeroId,string>>={}){return createBattle(party,encounterId,classes);}

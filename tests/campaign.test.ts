@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {buyBlueprint,brewPotion,craft,DEFAULT_SAVE,equip,GEAR,NODES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear} from "../src/engine/campaign";
+import {buyBlueprint,brewPotion,craft,DEFAULT_SAVE,equip,GEAR,gearReadiness,NODES,rewardNode,upgradeCauldron,upgradeForge,upgradeGear} from "../src/engine/campaign";
 import type {GameSave} from "../src/engine/campaign";
 function fresh():GameSave{return structuredClone(DEFAULT_SAVE);}
 describe("campaign progression and workshop",()=>{
@@ -22,7 +22,9 @@ describe("campaign progression and workshop",()=>{
  });
  it("does not allow crafting duplicate signature weapons",()=>{const s=fresh();craft(s,"bronze-sword");expect(()=>craft(s,"bronze-sword")).toThrow("уже создан");});
  it("equips crafted gear and makes it available to the party",()=>{const s=fresh();craft(s,"oak-buckler");equip(s,"warrior","oak-buckler");expect(s.gear.warrior.offhand).toBe("oak-buckler");expect(GEAR.find(g=>g.id===s.gear.warrior.offhand)?.health).toBe(18);});
- it("adds three later campaign encounters",()=>{expect(NODES.map(n=>n.id)).toContain("infected-grove");expect(NODES.map(n=>n.id)).toContain("ether-well");expect(NODES.map(n=>n.id)).toContain("boundary-gate");});
+ it("contains fifteen distinct levels for the full first act",()=>{expect(NODES).toHaveLength(15);expect(NODES.map(n=>n.index)).toEqual(Array.from({length:15},(_,i)=>i+1));expect(NODES.map(n=>n.id)).toContain("infected-grove");expect(NODES.map(n=>n.id)).toContain("ether-well");expect(NODES.map(n=>n.id)).toContain("boundary-gate");expect(NODES.map(n=>n.id)).toContain("rift-heart");});
+ it("adds a full tiered accessory progression for the second half of Act I",()=>{const accessories=GEAR.filter(g=>g.slot==="offhand");expect(accessories.length).toBeGreaterThanOrEqual(13);expect(accessories.some(g=>g.id==="riftward-seal"&&(g.defense??0)>=13)).toBe(true);const s=fresh();rewardNode(s,"rift-heart",3);expect(s.coins).toBeGreaterThan(100);expect(s.materials.ore).toBeGreaterThan(20);});
+ it("blocks later stages until every party member has a weapon and a defensive accessory",()=>{const s=fresh();const party=["warrior","mage","healer"] as const;expect(gearReadiness(s,[...party],5).ready).toBe(false);for(const id of party){const weapon=GEAR.find(g=>g.slot==="weapon"&&g.heroineId===id)!;const accessory=GEAR.find(g=>g.id==="oak-buckler")!;s.inventory.push(weapon.id,accessory.id);s.gear[id].weapon=weapon.id;s.gear[id].offhand=accessory.id;}expect(gearReadiness(s,[...party],8).ready).toBe(true);expect(gearReadiness(s,[...party],11).ready).toBe(false);for(const id of party){for(const gearId of [s.gear[id].weapon!,s.gear[id].offhand!])s.gearStars[gearId]=2;}expect(gearReadiness(s,[...party],11).ready).toBe(true);expect(gearReadiness(s,[...party],14).ready).toBe(false);});
  it("clearing a route node unlocks the next one and grants resources once",()=>{const s=fresh();rewardNode(s,"forest-path",2);expect(s.unlockedNode).toBe(2);expect(s.coins).toBe(48);const ore=s.materials.ore;rewardNode(s,"forest-path",3);expect(s.materials.ore).toBe(ore+1);expect(s.bestStars["forest-path"]).toBe(3);});
 });
 
