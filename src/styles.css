@@ -214,3 +214,5 @@
 .map-node-8{left:5%;top:5%}.map-node-9{left:25%;top:24%}.map-node-10{left:45%;top:5%}.map-node-11{left:63%;top:26%}.map-node-12{right:3%;top:5%}.map-node-13{left:28%;bottom:4%}.map-node-14{left:52%;bottom:4%}.map-node-15{right:3%;bottom:4%}
 @media(max-width:900px){.world-map{height:680px}.map-node-8{left:2%;top:3%}.map-node-9{left:23%;top:22%}.map-node-10{left:43%;top:3%}.map-node-11{left:62%;top:23%}.map-node-12{right:1%;top:3%}.map-node-13{left:23%;bottom:3%}.map-node-14{left:47%;bottom:3%}.map-node-15{right:1%;bottom:3%}}
 @media(max-width:560px){.world-map{height:780px}.map-node-8{left:1%;top:2%}.map-node-9{left:20%;top:18%}.map-node-10{left:39%;top:2%}.map-node-11{left:58%;top:18%}.map-node-12{right:1%;top:2%}.map-node-13{left:18%;bottom:2%}.map-node-14{left:42%;bottom:2%}.map-node-15{right:1%;bottom:2%}}
+
+.region-illustration.desert .region-back{fill:#b79a61}.region-illustration.desert .region-front{fill:#8c704a}.region-illustration.desert .region-river{stroke:#b6a4a0;opacity:.5}.region-illustration.ruins .region-ruins{stroke:#d9c39b}
